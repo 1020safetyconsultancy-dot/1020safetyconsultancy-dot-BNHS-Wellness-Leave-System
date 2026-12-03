@@ -999,7 +999,7 @@ body.portal-logged-in .top{position:sticky;top:0;z-index:45;box-shadow:0 4px 20p
 <script src="https://cdn.jsdelivr.net/npm/jspdf-autotable@3.8.4/dist/jspdf.plugin.autotable.min.js"></script>
 <script src="online-config.js"></script>
 <script>
-const PORTAL_BUILD_ID='2026-12-03-1610';
+const PORTAL_BUILD_ID='2026-12-03-1635';
 const cfg=window.BNHS_ONLINE_CONFIG||{};let sb=null,user=null,profile=null,enteringUserId=null,profiles={},leaves=[],schedules=[],assignments=[],staff=[],activationStatus={},activationCodes={},slotOverrides={},announcements=[],schoolActivities=[],masterTeachers=[],mtAssignments=[],mtObservations=[],mtCoaching=[],mtCompliance=[],principalSummary={},blockedDates={},dtrRecords=[],dtrLoadedMonth='',pendingRelieverSelections={},cursor=new Date(),activityCursor=new Date();cursor.setDate(1);
 const $=id=>document.getElementById(id),iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'),today=()=>iso(new Date());
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -1398,7 +1398,12 @@ function renderDtr(){
      }
    };
    mode.onchange=apply;
-   reasonSel.onchange=()=>{other.style.display=(mode.value==='reason'&&reasonSel.value==='Other')?'':'none';if(reasonSel.value!=='Other')other.value='';};
+   reasonSel.onchange=()=>{
+     const showOther=mode.value==='reason'&&reasonSel.value==='Other';
+     other.style.display=showOther?'':'none';
+     if(reasonSel.value!=='Other')other.value='';
+     if(showOther)other.focus();
+   };
    apply();
  });
 }
@@ -1412,6 +1417,11 @@ function collectDtrRows(){
    if(isReason){
      const selected=get('reason_select');
      reason=selected==='Other'?(get('reason_other').trim()||'Other'):selected;
+   }
+   if(isReason&&!reason){
+     const err=new Error('Select a reason before saving this DTR day.');
+     err.dtrDay=day;
+     throw err;
    }
    const row={
      user_id:user.id,dtr_month:month+'-01',day_no:day,
@@ -1449,7 +1459,7 @@ async function saveDtrMonth(){
    }
    $('dtrMsg').innerHTML='<div class="notice ok">Monthly DTR saved successfully.</div>';
    dtrLoadedMonth='';await loadDtrMonth(true);return true;
- }catch(e){$('dtrMsg').innerHTML='<div class="notice err">'+esc(e.message||'Unable to save DTR.')+'</div>';return false}
+ }catch(e){$('dtrMsg').innerHTML='<div class="notice err">'+esc((e.dtrDay?'Day '+e.dtrDay+': ':'')+(e.message||'Unable to save DTR.'))+'</div>';return false}
  finally{btn.disabled=false;btn.textContent='Save Monthly DTR'}
 }
 
