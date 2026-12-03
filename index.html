@@ -255,6 +255,22 @@ body.portal-logged-in .top{position:sticky;top:0;z-index:45;box-shadow:0 4px 20p
   border:1px solid #d7e6f7!important;
 }
 
+
+/* ===== Daily Time Record ===== */
+.dtr-toolbar{display:flex;gap:12px;align-items:end;flex-wrap:wrap;margin:12px 0}
+.dtr-toolbar .field{margin:0}
+.dtr-table-wrap{overflow:auto;border:1px solid #dbe5ef;border-radius:12px}
+.dtr-table{width:100%;min-width:780px;border-collapse:collapse;background:#fff}
+.dtr-table th,.dtr-table td{border:1px solid #cfd8e3;padding:6px;text-align:center;font-size:12px}
+.dtr-table th{background:#edf3f9;color:#17375e;font-weight:800}
+.dtr-table td:first-child{font-weight:800;width:46px}
+.dtr-table input[type="time"],.dtr-table input[type="number"]{width:100%;min-width:88px;padding:7px 5px;border:1px solid #cbd5e1;border-radius:7px;font:inherit;background:#fff}
+.dtr-table input[type="number"]{min-width:60px}
+.dtr-weekend{background:#f1f5f9!important;color:#64748b;font-weight:800}
+.dtr-weekend input{display:none}
+.dtr-note{font-size:12px;color:#64748b;margin-top:8px}
+@media(max-width:760px){.dtr-toolbar{align-items:stretch}.dtr-toolbar .field{width:100%}.dtr-toolbar select{width:100%}}
+
 </style>
 </head>
 <body>
@@ -285,6 +301,7 @@ body.portal-logged-in .top{position:sticky;top:0;z-index:45;box-shadow:0 4px 20p
   <button class="portal-nav-btn" data-module="exams"><span class="portal-nav-icon">E</span>Exam Schedule</button>
   <button class="portal-nav-btn" data-module="schedule"><span class="portal-nav-icon">S</span>Class Schedule</button>
   <button class="portal-nav-btn" data-module="documents"><span class="portal-nav-icon">D</span>Document Center</button>
+  <button class="portal-nav-btn" data-module="dtr"><span class="portal-nav-icon">T</span>Daily Time Record</button>
   <div class="portal-nav-title">Leave & Relief</div>
   <button class="portal-nav-btn" data-module="leave"><span class="portal-nav-icon">L</span>Leave Management</button>
   <button class="portal-nav-btn" data-module="calendar"><span class="portal-nav-icon">C</span>Leave Calendar</button>
@@ -297,7 +314,7 @@ body.portal-logged-in .top{position:sticky;top:0;z-index:45;box-shadow:0 4px 20p
 </div>
 <div class="portal-main-offset">
 <div class="portal-mobile-nav" id="portalMobileNav">
- <button data-module="dashboard">Dashboard</button><button data-module="leave">Leave</button><button data-module="calendar">Leave Calendar</button><button data-module="activities">Activities</button><button data-module="relievers">Relievers</button><button data-module="documents">Documents</button><button data-module="schedule">Schedule</button><button data-module="exams">Exams</button><button class="portal-monitoring-mobile" data-module="monitoring">Monitoring</button><button data-module="announcements">Announcements</button>
+ <button data-module="dashboard">Dashboard</button><button data-module="leave">Leave</button><button data-module="calendar">Leave Calendar</button><button data-module="activities">Activities</button><button data-module="relievers">Relievers</button><button data-module="documents">Documents</button><button data-module="dtr">DTR</button><button data-module="schedule">Schedule</button><button data-module="exams">Exams</button><button class="portal-monitoring-mobile" data-module="monitoring">Monitoring</button><button data-module="announcements">Announcements</button>
 </div>
 <div class="portal-hero" id="portalDashboard">
   <div class="portal-hero-top">
@@ -471,6 +488,35 @@ body.portal-logged-in .top{position:sticky;top:0;z-index:45;box-shadow:0 4px 20p
   </div>
   <div id="adminCalendarActionMsg" style="margin-top:8px"></div>
 </div></div>
+
+<div class="card" id="dtrCard">
+  <div class="calendarHead">
+    <div>
+      <h2 style="margin:0">Daily Time Record</h2>
+      <div class="muted">Civil Service Form No. 48 • Encode your actual arrival and departure times for the selected month.</div>
+    </div>
+    <button class="btn secondary" id="printDtrBtn" type="button">Print DTR</button>
+  </div>
+  <div class="dtr-toolbar">
+    <div class="field">
+      <label>Month</label>
+      <input id="dtrMonth" type="month" style="padding:10px;border:1px solid #cbd5e1;border-radius:9px">
+    </div>
+    <button class="btn primary" id="saveDtrBtn" type="button">Save Monthly DTR</button>
+  </div>
+  <div class="notice" style="margin:8px 0"><b>Name:</b> <span id="dtrEmployeeName">—</span><br><span class="muted">Official hours for arrival and departure may be written on the printed form if required by the school.</span></div>
+  <div class="dtr-table-wrap">
+    <table class="dtr-table">
+      <thead>
+        <tr><th rowspan="2">Day</th><th colspan="2">A.M.</th><th colspan="2">P.M.</th><th colspan="2">Undertime</th></tr>
+        <tr><th>Arrival</th><th>Departure</th><th>Arrival</th><th>Departure</th><th>Hours</th><th>Minutes</th></tr>
+      </thead>
+      <tbody id="dtrRows"></tbody>
+    </table>
+  </div>
+  <div class="dtr-note">Saturdays and Sundays are automatically marked. Time entries are saved to your own portal account.</div>
+  <div id="dtrMsg"></div>
+</div>
 <div class="card" id="examScheduleCard">
   <div class="calendarHead">
     <div>
@@ -935,8 +981,8 @@ body.portal-logged-in .top{position:sticky;top:0;z-index:45;box-shadow:0 4px 20p
 <noscript><div style="max-width:760px;margin:20px auto;padding:16px;background:#fff1f2;border:1px solid #fecdd3;border-radius:12px;color:#9f1239;font-family:Arial">JavaScript is required to open the BNHS Wellness Leave Portal.</div></noscript>
 <script src="online-config.js"></script>
 <script>
-const PORTAL_BUILD_ID='2026-12-03-1318';
-const cfg=window.BNHS_ONLINE_CONFIG||{};let sb=null,user=null,profile=null,enteringUserId=null,profiles={},leaves=[],schedules=[],assignments=[],staff=[],activationStatus={},activationCodes={},slotOverrides={},announcements=[],schoolActivities=[],masterTeachers=[],mtAssignments=[],mtObservations=[],mtCoaching=[],mtCompliance=[],principalSummary={},blockedDates={},pendingRelieverSelections={},cursor=new Date(),activityCursor=new Date();cursor.setDate(1);
+const PORTAL_BUILD_ID='2026-12-03-1345';
+const cfg=window.BNHS_ONLINE_CONFIG||{};let sb=null,user=null,profile=null,enteringUserId=null,profiles={},leaves=[],schedules=[],assignments=[],staff=[],activationStatus={},activationCodes={},slotOverrides={},announcements=[],schoolActivities=[],masterTeachers=[],mtAssignments=[],mtObservations=[],mtCoaching=[],mtCompliance=[],principalSummary={},blockedDates={},dtrRecords=[],dtrLoadedMonth='',pendingRelieverSelections={},cursor=new Date(),activityCursor=new Date();cursor.setDate(1);
 const $=id=>document.getElementById(id),iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'),today=()=>iso(new Date());
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 function setupCollapsibleAdminSections(){
@@ -1183,6 +1229,7 @@ const PORTAL_MODULES={
  activities:{title:'School Activities Calendar',description:'View the official monthly schedule of school activities separately from leave records.',ids:['activitiesCalendarCard']},
  relievers:{title:'Reliever Management',description:'Assign relieving teachers for affected classes and monitor coverage.',ids:['relieverManagementCard']},
  documents:{title:'Document Center',description:'Download and print school documents generated from your existing portal records.',ids:['documentCenterCard']},
+ dtr:{title:'Daily Time Record',description:'Encode and print your monthly Civil Service Form No. 48 Daily Time Record.',ids:['dtrCard']},
  schedule:{title:'Class Schedules',description:'View your regular class schedule. Authorized staff can also maintain school schedules.',ids:['myScheduleCard','scheduleAdminCard']},
  exams:{title:'Exam Schedule',description:'View the separate First Day and Second Day exam schedule by section.',ids:['examScheduleCard']},
  monitoring:{title:'Master Teacher Monitoring',description:'Assigned-teacher observation, coaching, compliance tracking, follow-up, and consolidated monitoring.',ids:['masterTeacherDashboardCard','masterTeacherAssignmentCard']},
@@ -1194,7 +1241,7 @@ const ALL_PORTAL_MODULE_IDS=[...new Set(Object.values(PORTAL_MODULES).flatMap(x=
 
 function portalModuleAllowed(module){
  if(!profile)return false;
- if(['dashboard','announcements','leave','calendar','activities','relievers','documents','schedule','exams'].includes(module))return true;
+ if(['dashboard','announcements','leave','calendar','activities','relievers','documents','dtr','schedule','exams'].includes(module))return true;
  if(module==='monitoring')return ['master_teacher','admin','principal','administrative_officer'].includes(profile.role);
  if(module==='faculty')return profile.role==='admin'||profile.role==='administrative_officer';
  if(module==='reports')return ['admin','principal','administrative_officer'].includes(profile.role);
@@ -1263,6 +1310,124 @@ function renderTodayActivities(){
  }).join('');
 }
 
+
+function dtrMonthStart(){
+ const raw=$('dtrMonth')?.value||today().slice(0,7);
+ return raw+'-01';
+}
+function dtrDaysInMonth(monthStr){
+ const parts=monthStr.split('-'),y=Number(parts[0]),m=Number(parts[1]);
+ return new Date(y,m,0).getDate();
+}
+function dtrWeekendLabel(monthStr,day){
+ const parts=monthStr.split('-'),dt=new Date(Number(parts[0]),Number(parts[1])-1,day,12);
+ const w=dt.getDay();return w===6?'SAT':w===0?'SUN':'';
+}
+function dtrTimeValue(v){return v?String(v).slice(0,5):''}
+async function loadDtrMonth(force=false){
+ const month=$('dtrMonth')?.value||today().slice(0,7);
+ if(!user||!$('dtrRows'))return;
+ if(!force&&dtrLoadedMonth===month){renderDtr();return}
+ const {data,error}=await sb.from('wellness_portal_dtr')
+   .select('id,user_id,dtr_month,day_no,am_arrival,am_departure,pm_arrival,pm_departure,undertime_hours,undertime_minutes,remarks')
+   .eq('user_id',user.id).eq('dtr_month',month+'-01').order('day_no');
+ if(error){$('dtrMsg').innerHTML='<div class="notice err">'+esc(error.message)+'</div>';return}
+ dtrRecords=data||[];dtrLoadedMonth=month;renderDtr();
+}
+function renderDtr(){
+ const body=$('dtrRows');if(!body||!profile)return;
+ const month=$('dtrMonth')?.value||today().slice(0,7);
+ if($('dtrEmployeeName'))$('dtrEmployeeName').textContent=profile.teacher_name||'';
+ const days=dtrDaysInMonth(month);
+ const byDay=Object.fromEntries((dtrRecords||[]).map(x=>[x.day_no,x]));
+ let html='';
+ for(let d=1;d<=days;d++){
+   const wk=dtrWeekendLabel(month,d),r=byDay[d]||{};
+   if(wk){
+     html+='<tr class="dtr-weekend"><td>'+d+'</td><td colspan="6">'+wk+'</td></tr>';
+   }else{
+     html+='<tr data-dtr-day="'+d+'"><td>'+d+'</td>'+
+       '<td><input type="time" data-field="am_arrival" value="'+esc(dtrTimeValue(r.am_arrival))+'"></td>'+
+       '<td><input type="time" data-field="am_departure" value="'+esc(dtrTimeValue(r.am_departure))+'"></td>'+
+       '<td><input type="time" data-field="pm_arrival" value="'+esc(dtrTimeValue(r.pm_arrival))+'"></td>'+
+       '<td><input type="time" data-field="pm_departure" value="'+esc(dtrTimeValue(r.pm_departure))+'"></td>'+
+       '<td><input type="number" min="0" max="23" data-field="undertime_hours" value="'+esc(r.undertime_hours??'')+'"></td>'+
+       '<td><input type="number" min="0" max="59" data-field="undertime_minutes" value="'+esc(r.undertime_minutes??'')+'"></td></tr>';
+   }
+ }
+ body.innerHTML=html;
+}
+function collectDtrRows(){
+ const month=$('dtrMonth').value||today().slice(0,7),rows=[];
+ $('dtrRows').querySelectorAll('tr[data-dtr-day]').forEach(tr=>{
+   const get=f=>tr.querySelector('[data-field="'+f+'"]')?.value||'';
+   const day=Number(tr.dataset.dtrDay);
+   const row={
+     user_id:user.id,dtr_month:month+'-01',day_no:day,
+     am_arrival:get('am_arrival')||null,am_departure:get('am_departure')||null,
+     pm_arrival:get('pm_arrival')||null,pm_departure:get('pm_departure')||null,
+     undertime_hours:get('undertime_hours')===''?null:Number(get('undertime_hours')),
+     undertime_minutes:get('undertime_minutes')===''?null:Number(get('undertime_minutes'))
+   };
+   if(row.am_arrival||row.am_departure||row.pm_arrival||row.pm_departure||row.undertime_hours!==null||row.undertime_minutes!==null)rows.push(row);
+ });
+ return rows;
+}
+async function saveDtrMonth(){
+ if(!user)return;
+ const btn=$('saveDtrBtn');btn.disabled=true;btn.textContent='Saving...';
+ try{
+   const rows=collectDtrRows(),month=dtrMonthStart();
+   const {data:existing,error:e1}=await sb.from('wellness_portal_dtr').select('id,day_no').eq('user_id',user.id).eq('dtr_month',month);
+   if(e1)throw e1;
+   const existingMap=Object.fromEntries((existing||[]).map(x=>[x.day_no,x.id]));
+   const present=new Set(rows.map(x=>x.day_no));
+   for(const r of rows){
+     const id=existingMap[r.day_no];
+     const res=id?await sb.from('wellness_portal_dtr').update(r).eq('id',id):await sb.from('wellness_portal_dtr').insert(r);
+     if(res.error)throw res.error;
+   }
+   for(const e of (existing||[])){
+     if(!present.has(e.day_no)){
+       const del=await sb.from('wellness_portal_dtr').delete().eq('id',e.id);
+       if(del.error)throw del.error;
+     }
+   }
+   $('dtrMsg').innerHTML='<div class="notice ok">Monthly DTR saved successfully.</div>';
+   dtrLoadedMonth='';await loadDtrMonth(true);
+ }catch(e){$('dtrMsg').innerHTML='<div class="notice err">'+esc(e.message||'Unable to save DTR.')+'</div>'}
+ finally{btn.disabled=false;btn.textContent='Save Monthly DTR'}
+}
+function dtrPrintCopy(monthLabel,days,byDay){
+ let rows='';
+ for(let d=1;d<=days;d++){
+   const wk=dtrWeekendLabel($('dtrMonth').value,d),r=byDay[d]||{};
+   rows+='<tr><td>'+d+'</td>'+(wk?'<td colspan="6" style="text-align:left;font-weight:700">'+wk+'</td>':
+     '<td>'+esc(dtrTimeValue(r.am_arrival))+'</td><td>'+esc(dtrTimeValue(r.am_departure))+'</td><td>'+esc(dtrTimeValue(r.pm_arrival))+'</td><td>'+esc(dtrTimeValue(r.pm_departure))+'</td><td>'+esc(r.undertime_hours??'')+'</td><td>'+esc(r.undertime_minutes??'')+'</td>')+'</tr>';
+ }
+ return '<div class="dtr-copy">'+
+ '<div class="formno">Civil Service Form No. 48</div>'+
+ '<h1>DAILY TIME RECORD</h1><div class="orn">-----o0o-----</div>'+
+ '<div class="name-line">'+esc(profile.teacher_name||'')+'</div><div class="name-cap">(Name)</div>'+
+ '<div class="monthline">For the month of <b>'+esc(monthLabel.toUpperCase())+'</b></div>'+
+ '<div class="hours">Official hours for arrival&nbsp;&nbsp;&nbsp; Regular days ____________<br>&nbsp;&nbsp;&nbsp;&nbsp;and departure&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; Saturdays ____________</div>'+
+ '<table><thead><tr><th rowspan="2">Day</th><th colspan="2">A.M.</th><th colspan="2">P.M.</th><th colspan="2">Undertime</th></tr><tr><th>Arrival</th><th>Departure</th><th>Arrival</th><th>Departure</th><th>Hours</th><th>Minutes</th></tr></thead><tbody>'+rows+'<tr><td colspan="5" style="text-align:right"><b>Total</b></td><td></td><td></td></tr></tbody></table>'+
+ '<p class="cert">I certify on my honor that the above is a true and correct report of the hours of work performed, record of which was made daily at the time of arrival and departure from office.</p>'+
+ '<div class="sigline"></div>'+
+ '<p class="verify">VERIFIED as to the prescribed office hours:</p>'+
+ '<div class="principal">MARILOU P. PASALO- School Principal I</div><div class="incharge">In Charge</div>'+
+ '</div>';
+}
+function printDtr(){
+ const month=$('dtrMonth').value||today().slice(0,7),parts=month.split('-'),dt=new Date(Number(parts[0]),Number(parts[1])-1,1);
+ const monthLabel=dt.toLocaleDateString('en-US',{month:'long',year:'numeric'});
+ const days=dtrDaysInMonth(month),byDay=Object.fromEntries((dtrRecords||[]).map(x=>[x.day_no,x]));
+ const w=window.open('','_blank');if(!w){$('dtrMsg').innerHTML='<div class="notice err">Please allow pop-ups to print the DTR.</div>';return}
+ const copy=dtrPrintCopy(monthLabel,days,byDay);
+ w.document.write('<!doctype html><html><head><meta charset="utf-8"><title>DTR - '+esc(profile.teacher_name||'')+'</title><style>'+
+ '@page{size:A4 landscape;margin:9mm}body{font-family:Arial,sans-serif;color:#111;margin:0}.sheet{display:grid;grid-template-columns:1fr 1fr;gap:18mm}.dtr-copy{font-size:9px}.formno{font-style:italic;font-size:8px}.dtr-copy h1{text-align:center;font-size:15px;margin:6px 0 0}.orn{text-align:center;margin-bottom:14px}.name-line{border-bottom:1px solid #111;text-align:center;height:16px;font-size:10px}.name-cap{text-align:center;font-size:8px;margin-bottom:7px}.monthline{margin:5px 0}.hours{line-height:1.45;margin-bottom:5px}.dtr-copy table{width:100%;border-collapse:collapse}.dtr-copy th,.dtr-copy td{border:1px solid #111;padding:2px 3px;height:13px;text-align:center;font-size:8px}.cert{font-size:7.5px;font-style:italic;margin-top:20px;line-height:1.25}.sigline{border-bottom:1px solid #111;height:14px}.verify{font-size:7.5px;font-style:italic;margin-top:10px}.principal{text-align:center;font-weight:700;border-bottom:1px solid #111;margin-top:15px;font-size:9px}.incharge{text-align:center;font-size:7px;font-style:italic}.no-print{margin-bottom:8px}@media print{.no-print{display:none}}</style></head><body><button class="no-print" onclick="window.print()">Print</button><div class="sheet">'+copy+copy+'</div></body></html>');
+ w.document.close();
+}
 const EXAM_SCHEDULE_DATA=[["PHOENIX","MARCO",[["8:30-9:30","MAPEH MARCO"],["10:00-11:00","ESP HAZEL"],["1:00-2:00","TLE 7 MARIE ANN"],["3:00-4:00","BILLY MATH"]],[["8:30-9:30","FILIPINO NENITA"],["10:00-11:00","SCIENCE CHARMAINE F"],["1:00-2:00","AP AIRAH SOFIA"],["2:30-3:30","ENGLISH HAZEL"]]],["AMAZON","HAZEL",[["8:30-9:30","ESP HAZEL"],["10:00-11:00","MAPEH MARCO"],["1:00-2:00","TLE 7 NICCA"],["3:00-4:00","FILIPINO NENITA"]],[["8:30-9:30","BILLY MATH"],["10:00-11:00","AP AIRAH SOFIA"],["1:00-2:00","ENGLISH HAZEL"],["2:30-3:30","SCIENCE CHARMAINE F"]]],["CALYPSO","BILLY",[["8:30-9:30","BILLY MATH"],["10:00-11:00","SCIENCE CHARMAINE"],["1:00-2:00","TLE 7 ALINE"],["3:00-4:00","WILMA FILIPINO"]],[["8:30-9:30","MAPEH MARVIN DLC"],["10:00-11:00","VALUES BRYAN TH"],["1:00-2:00","VANESSA ENGLISH"],["2:30-3:30","AP AIRAH SOFIA"]]],["PEGASUS","CHARMAINE",[["8:30-9:30","SCIENCE CHARMAINE"],["10:00-11:00","VANESSA ENGLISH"],["1:00-2:00","TLE 7 AILEEN"],["3:00-4:00","AP AIRAH SOFIA"]],[["8:30-9:30","VALUES BRYAN"],["10:00-11:00","MAPEH MARVIN DLC"],["1:00-2:00","BILLY MATH"],["2:30-3:30","WILMA FILIPINO"]]],["ANDROMEDA","RUBY",[["8:30-9:30","SCIENCE RUBY"],["10:00-11:00","AIDA MATH"],["1:00-2:00","FILIPINO RUSCHELLE"],["3:00-4:00","VAL ED DEXTER F"]],[["8:30-9:30","JONATHAN MAPEH"],["10:00-11:00","ENGLISH ZYRELLE"],["1:00-2:00","AP BEVS"],["2:30-3:30","TLE 7 AILEEN"]]],["GEMINI","JONATHAN",[["8:30-9:30","JONATHAN MAPEH"],["10:00-11:00","AP BEVS"],["1:00-2:00","ENGLISH ZYRELLE"],["3:00-4:00","FILIPINO RUSCHELLE"]],[["8:30-9:30","VAL ED DEXTER"],["10:00-11:00","TLE 8 ALINE"],["1:00-2:00","AIDA MATH"],["2:30-3:30","SCIENCE RUBY"]]],["LEO","LOVELYN",[["8:30-9:30","TLE LOVELYN"],["10:00-11:00","WILMA FILIPINO"],["1:00-2:00","AIDA MATH"],["3:00-4:00","MAPEH BRYAN"]],[["8:30-9:30","ENGLISH ZYRELLE"],["10:00-11:00","SCIENCE RUBY"],["1:00-2:00","VAL ED DEXTER f"],["2:30-3:30","AP BEVS"]]],["ORION","BEVS",[["8:30-9:30","AP BEVS"],["10:00-11:00","MAPEH BRYAN"],["1:00-2:00","WILMA FILIPINO"],["3:00-4:00","TLE 7 NICCA"]],[["8:30-9:30","VAL ED - PJ"],["10:00-11:00","AIDA MATH"],["1:00-2:00","SCIENCE RUBY"],["2:30-3:30","ENGLISH ZYRELLE"]]],["AMIHAN","NITZ",[["8:30-9:30","FILIPINO"],["10:00-11:00","TLE 9"],["1:00-2:00","AP JERWIN"],["3:00-4:00","MATH MARY JOY"]],[["8:30-9:30","MAPEH MARCO"],["10:00-11:00","LYNJELLE VAL ED"],["1:00-2:00","ENGLISH KATH"],["2:30-3:30","SCIENCE JMC"]]],["MAKILING","RUSCHELLE",[["8:30-9:30","FILIPINO  RUSCHELLE"],["10:00-11:00","TLE 9"],["1:00-2:00","MATH MAJOY"],["3:00-4:00","LYNJELLE VAL ED"]],[["8:30-9:30","ENGLISH KATH"],["10:00-11:00","SCIENCE JMC"],["1:00-2:00","MAPEH- PJ"],["2:30-3:30","AP JERWIN"]]],["HABAGAT","MAJOY",[["8:30-9:30","MATH MAJOY"],["10:00-11:00","TLE"],["1:00-2:00","JONATHAN MAPEH"],["3:00-4:00","SCIENCE JMC"]],[["8:30-9:30","AP JERWIN"],["10:00-11:00","ENGLISH KATH"],["1:00-2:00","FILIPINO NENITA"],["2:30-3:30","LYNJELLE VAL ED"]]],["KANLAON","KATHLYN",[["8:30-9:30","ENGLISH KATH"],["10:00-11:00","TLE 9"],["1:00-2:00","VALUES BRYAN"],["3:00-4:00","MAPEH- PJ"]],[["8:30-9:30","FILIPINO RUSCHELLE"],["10:00-11:00","AP JERWIN"],["1:00-2:00","LYNJELLE VAL ED"],["2:30-3:30","MATH MAJOY"]]],["APOLLO","CAROL",[["8:30-9:30","AP CAROL"],["10:00-11:00","MELVILYN ENGLISH"],["1:00-2:00","HAZEL MAPEH"],["3:00-4:00","TLE 10"]],[["8:30-9:30","LYNJELLE VAL ED"],["10:00-11:00","SCIENCE TINA F"],["1:00-2:00","KC MATH MTWTH"],["2:30-3:30","FILIPINO JOEY"]]],["CERES","KC",[["8:30-9:30","KC MATH"],["10:00-11:00","FILIPINO JOEY"],["1:00-2:00","MELVILYN ENGLISH"],["3:00-4:00","TLE 10"]],[["8:30-9:30","AP CAROL"],["10:00-11:00","HAZEL MAPEH"],["1:00-2:00","LYNJELLE VAL ED WTHF"],["2:30-3:30","SCIENCE TINA"]]],["CUPID","JOEY",[["8:30-9:30","FILIPINO JOEY"],["10:00-11:00","AP CAROL"],["1:00-2:00","MAPEH DEXTER"],["3:00-4:00","TLE 10"]],[["8:30-9:30","SCIENCE TINA"],["10:00-11:00","VAL ED - PJ"],["1:00-2:00","ENGLISH  MELISSA"],["2:30-3:30","KC MATH"]]],["FLORA","TINA",[["8:30-9:30","SCIENCE TINA"],["10:00-11:00","KC MATH"],["1:00-2:00","VAL ED - PJ"],["3:00-4:00","TLE 10"]],[["8:30-9:30","FILIPINO JOEY"],["10:00-11:00","MAPEH DEXTER"],["1:00-2:00","AP CAROL"],["2:30-3:30","ENGLISH  MELISSA"]]],["WW","MELISSA",[["8:30-9:30","CREATIVE WRITING MELISSA"],["10:00-11:00","IRAH CAREER"],["1:00-2:00","GEN SCIENCE CRISTINA"],["3:00-4:00","GEN MATH ANGIE"]],[["8:30-9:30","HISTORY DANIEL"],["10:00-11:00","VANESSA ENGLISH"],["1:00-2:00","KOM VENA"]]],["MARX","RANDY",[["8:30-9:30","POLITICS RANDY"],["10:00-11:00","ORAL COM MELISSA"],["1:00-2:00","HISTORY BEVS"],["3:00-4:00","SCIENCE JMC"]],[["8:30-9:30","IRAH CAREER"],["10:00-11:00","BILLY GEN MATH"],["2:30-3:30","KOM VENA"]]],["NEWTON","JEERY",[["8:30-9:30","FINITE MATH JERRY"],["10:00-11:00","KOM VENA"],["1:00-2:00","IRAH CAREER"],["3:00-4:00","GEN SCIENCE RUBY"]],[["8:30-9:30","GEN MATH ANGIE"],["10:00-11:00","FINITE MATH JERRY"],["1:00-2:00","HISTORY DANIEL"]]],["CANTOR","VENA",[["8:30-9:30","KOM VENA"],["10:00-11:00","GEN MATH ANGIE"],["1:00-2:00","HISTORY AIRAH SOFIA"],["3:00-4:00","ORAL COM MELISSA"]],[["8:30-9:30","ORG MGT NICCA"],["10:00-11:00","AMBAY CAREER"],["1:00-2:00","SCIENCE CHARMAINE"]]],["CURIE","HARLEY",[["8:30-9:30","GEN MATH HARLEY"],["10:00-11:00","HISTORY AIRAH SOFIA"],["1:00-2:00","ORAL COM MELISSA"],["3:00-4:00","IRAH CAREER"]],[["8:30-9:30","KOM VENA"],["10:00-11:00","GEN BIO 1 CRISTINA"],["1:00-2:00","SCIENCE TINA"]]],["GUERRERO","JOHN MARVIN",[["8:30-9:30","OAP JMT / GENA BC"],["10:00-11:00","SCIENCE JMC"],["1:00-2:00","KOM VENA"],["3:00-4:00","HISTORY JMT"]],[["8:30-9:30","GEN MATH MAJOY"],["10:00-11:00","IRAH CAREER"],["2:30-3:30","VANESSA ENGLISH"]]],["SHAKESPEARE","HAZEL",[["8:30-9:30","HAZEL CREATIVE WRITING"],["10:00-11:00","PHILO DANIEL"],["3:00-4:00","PR2 HARLEY"]],[["8:30-9:30","UCSP HELEN"],["10:00-11:00","MIL VENA"],["2:30-3:30","PE - PJ"]]],["FROST","DANIEL",[["8:30-9:30","PHILO DANIEL"],["10:00-11:00","HAZEL CREATIVE WRITING"],["1:00-2:00","PR2 JERRY"]],[["8:30-9:30","MIL WILMA"],["10:00-11:00","PE MARCO"],["1:00-2:00","UCSP MARVIN DLC"]]],["TESLA","ANGELENE",[["8:30-9:30","P6 ANGIE"],["10:00-11:00","PE MARVIN DLC"],["1:00-2:00","UCSP RANDY"],["3:00-4:00","PHILO ZYRELLE"]],[["8:30-9:30","MIL LOVELYN"],["10:00-11:00","PR2 HARLEY"]]],["MENDEL","CRISTINA",[["8:30-9:30","GEN BIO 1 CRISTINA"],["10:00-11:00","UCSP KATH"],["1:00-2:00","PHILO GENA"],["3:00-4:00","PE MARVIN DLC"]],[["8:30-9:30","MIL AMBAY"],["10:00-11:00","PR2 HELEN"]]],["LOVELACE","HELEN",[["8:30-9:30","PR 2 HELEN"],["10:00-11:00","PE - PJ"],["3:00-4:00","MIL VENA"]],[["8:30-9:30","PHILO GENA"],["10:00-11:00","UCSP RANDY"],["1:00-2:00","FABM JERRY"]]],["RAMIREZ","VANESSA",[["8:30-9:30","UCSP VANESSA"],["10:00-11:00","PR2 HARLEY"],["1:00-2:00","OAP 2 JMT"]],[["8:30-9:30","PE - PJ"],["10:00-11:00","ACP 2 ABUMANGLAG"],["1:00-2:00","MIL MAAN"]]],["VELASCO TVL B","GENA",[["8:30-9:30","PE MARVIN DLC"],["10:00-11:00","GENA BC 3"],["1:00-2:00","MIL AILEEN"],["3:00-4:00","PR2 HELEN"]],[["8:30-9:30","BC MCOLOBONG"],["10:00-11:00","UCSP VANESSA"]]],["11 ALS AGRI","",[],[]],["12 ALS AGRI","",[],[]],["12 ALS BC","",[],[]]];
 function renderExamSchedule(){
  const select=$('examSectionSelect'),view=$('examScheduleView'),badge=$('examAdviserBadge');
@@ -1448,6 +1613,7 @@ function renderDashboardQuickActions(){
    ['schedule','My Schedule','View your regular class schedule'],
    ['activities','Activities','See school activities'],
    ['exams','Exam Schedule','Check examination schedule'],
+   ['dtr','Daily Time Record','Encode and print your monthly DTR'],
    ['documents','Documents','Open printable school documents'],
    ['announcements','Announcements','Read official memos']
  ];
@@ -1458,6 +1624,7 @@ function renderDashboardQuickActions(){
      ['monitoring','Compliance','Check pending teacher requirements'],
      ['schedule','Class Schedules','Review teaching schedules'],
      ['activities','Activities','See school activities'],
+     ['dtr','Daily Time Record','Encode and print your monthly DTR'],
      ['documents','Documents','Open printable documents']
    ];
  }else if(['admin','principal','administrative_officer'].includes(role)){
@@ -1776,7 +1943,7 @@ function render(){
  $('usedBadge').textContent=wellnessMine.length+'/5 Wellness days used';
  $('remainBadge').textContent=Math.max(0,5-wellnessMine.length)+' Wellness remaining';
  renderLeaveDateSelector(mine);
- renderCalendar();renderActivitiesCalendar();renderTodayActivities();renderExamSchedule();renderMasterTeacherMonitoring();renderRelievers();renderMyDaySchedule();renderSchoolAnnouncements();renderDashboardMemos();renderDocumentCenter();if(profile.role==='admin'){renderStaffAdmin();renderAdminScheduleList();renderSlotManager();renderBlockedDatesAdmin();}if(profile.role==='principal'||profile.role==='admin'){renderPrincipalDashboard();}if(profile.role==='administrative_officer'||profile.role==='admin'){renderAdminOfficerDashboard();}
+ renderCalendar();renderActivitiesCalendar();renderTodayActivities();renderExamSchedule();renderMasterTeacherMonitoring();if($('dtrMonth')){if(!$('dtrMonth').value)$('dtrMonth').value=today().slice(0,7);loadDtrMonth();}renderRelievers();renderMyDaySchedule();renderSchoolAnnouncements();renderDashboardMemos();renderDocumentCenter();if(profile.role==='admin'){renderStaffAdmin();renderAdminScheduleList();renderSlotManager();renderBlockedDatesAdmin();}if(profile.role==='principal'||profile.role==='admin'){renderPrincipalDashboard();}if(profile.role==='administrative_officer'||profile.role==='admin'){renderAdminOfficerDashboard();}
  $('myLeaves').innerHTML=mine.length?'<table><tr><th>Date</th><th>Leave Type</th><th>Day</th><th>Action</th></tr>'+mine.map(x=>'<tr><td><b>'+esc(x.leave_date)+'</b></td><td><span class="badge">'+(x.leave_type==='vacation'?'VACATION LEAVE':'WELLNESS LEAVE')+'</span></td><td>'+new Date(x.leave_date+'T12:00:00').toLocaleDateString('en-US',{weekday:'long'})+'</td><td>'+(x.leave_type==='wellness'?'<button class="btn primary" data-download-relieving="'+x.leave_date+'" type="button">Download Relieving Document</button><span class="downloadStatus" style="margin-left:8px;font-size:12px"></span> ':'')+'<button class="btn danger" onclick="removeLeave('+x.id+')">Remove</button></td></tr>').join('')+'</table>':'<p class="muted">You have not plotted any leave yet.</p>';
  renderPortalDashboard();
  bindRelievingDownloadButtons();
@@ -2772,6 +2939,9 @@ $('logoutBtn').onclick=async()=>{
   $('loginMsg').innerHTML='<div class="notice ok">You have been signed out.</div>';
   if(btn){btn.disabled=false;btn.textContent='Sign Out'}
 };
+$('saveDtrBtn').onclick=saveDtrMonth;
+$('printDtrBtn').onclick=printDtr;
+$('dtrMonth').onchange=()=>{dtrLoadedMonth='';loadDtrMonth(true)};
 $('mtAssignBtn').onclick=assignTeacherToMaster;
 $('mtSaveObservationBtn').onclick=saveMtObservation;
 $('mtSaveCoachingBtn').onclick=saveMtCoaching;
