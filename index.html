@@ -986,7 +986,7 @@ body.portal-logged-in .top{position:sticky;top:0;z-index:45;box-shadow:0 4px 20p
 <script src="https://cdn.jsdelivr.net/npm/jspdf-autotable@3.8.4/dist/jspdf.plugin.autotable.min.js"></script>
 <script src="online-config.js"></script>
 <script>
-const PORTAL_BUILD_ID='2026-12-03-1415';
+const PORTAL_BUILD_ID='2026-12-03-1435';
 const cfg=window.BNHS_ONLINE_CONFIG||{};let sb=null,user=null,profile=null,enteringUserId=null,profiles={},leaves=[],schedules=[],assignments=[],staff=[],activationStatus={},activationCodes={},slotOverrides={},announcements=[],schoolActivities=[],masterTeachers=[],mtAssignments=[],mtObservations=[],mtCoaching=[],mtCompliance=[],principalSummary={},blockedDates={},dtrRecords=[],dtrLoadedMonth='',pendingRelieverSelections={},cursor=new Date(),activityCursor=new Date();cursor.setDate(1);
 const $=id=>document.getElementById(id),iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'),today=()=>iso(new Date());
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -1424,9 +1424,9 @@ function dtrPrintCopy(monthLabel,days,byDay){
  '</div>';
 }
 
-function dtrPdfRows(){
+function dtrPdfRows(sourceRows){
  const month=$('dtrMonth').value||today().slice(0,7);
- const rows=collectDtrRows(),byDay=Object.fromEntries(rows.map(x=>[x.day_no,x]));
+ const rows=sourceRows||collectDtrRows(),byDay=Object.fromEntries(rows.map(x=>[x.day_no,x]));
  const days=dtrDaysInMonth(month),out=[];
  for(let d=1;d<=days;d++){
    const wk=dtrWeekendLabel(month,d),r=byDay[d]||{};
@@ -1495,6 +1495,7 @@ function drawDtrPdfCopy(doc,x,y,w,monthLabel,rows){
 async function downloadDtrPdf(){
  const btn=$('downloadDtrPdfBtn');if(!btn)return;
  btn.disabled=true;btn.textContent='Preparing PDF...';
+ const currentRows=collectDtrRows();
  try{
    const saved=await saveDtrMonth();
    if(!saved)return;
@@ -1502,7 +1503,7 @@ async function downloadDtrPdf(){
    const month=$('dtrMonth').value||today().slice(0,7),parts=month.split('-');
    const dt=new Date(Number(parts[0]),Number(parts[1])-1,1);
    const monthLabel=dt.toLocaleDateString('en-US',{month:'long',year:'numeric'});
-   const rows=dtrPdfRows();
+   const rows=dtrPdfRows(currentRows);
    const {jsPDF}=window.jspdf;
    const doc=new jsPDF({orientation:'landscape',unit:'mm',format:'a4'});
    drawDtrPdfCopy(doc,10,8,132,monthLabel,rows);
@@ -1516,15 +1517,19 @@ async function downloadDtrPdf(){
    btn.disabled=false;btn.textContent='Save & Download PDF';
  }
 }
-function printDtr(){
+async function printDtr(){
+ const currentRows=collectDtrRows();
  const month=$('dtrMonth').value||today().slice(0,7),parts=month.split('-'),dt=new Date(Number(parts[0]),Number(parts[1])-1,1);
  const monthLabel=dt.toLocaleDateString('en-US',{month:'long',year:'numeric'});
- const days=dtrDaysInMonth(month),byDay=Object.fromEntries((dtrRecords||[]).map(x=>[x.day_no,x]));
+ const days=dtrDaysInMonth(month),byDay=Object.fromEntries(currentRows.map(x=>[x.day_no,x]));
+ const saved=await saveDtrMonth();
+ if(!saved)return;
  const w=window.open('','_blank');if(!w){$('dtrMsg').innerHTML='<div class="notice err">Please allow pop-ups to print the DTR.</div>';return}
  const copy=dtrPrintCopy(monthLabel,days,byDay);
  w.document.write('<!doctype html><html><head><meta charset="utf-8"><title>DTR - '+esc(profile.teacher_name||'')+'</title><style>'+
  '@page{size:A4 landscape;margin:9mm}body{font-family:Arial,sans-serif;color:#111;margin:0}.sheet{display:grid;grid-template-columns:1fr 1fr;gap:18mm}.dtr-copy{font-size:9px}.formno{font-style:italic;font-size:8px}.dtr-copy h1{text-align:center;font-size:15px;margin:6px 0 0}.orn{text-align:center;margin-bottom:14px}.name-line{border-bottom:1px solid #111;text-align:center;height:16px;font-size:10px}.name-cap{text-align:center;font-size:8px;margin-bottom:7px}.monthline{margin:5px 0}.hours{line-height:1.45;margin-bottom:5px}.dtr-copy table{width:100%;border-collapse:collapse}.dtr-copy th,.dtr-copy td{border:1px solid #111;padding:2px 3px;height:13px;text-align:center;font-size:8px}.cert{font-size:7.5px;font-style:italic;margin-top:20px;line-height:1.25}.sigline{border-bottom:1px solid #111;height:14px}.verify{font-size:7.5px;font-style:italic;margin-top:10px}.principal{text-align:center;font-weight:700;border-bottom:1px solid #111;margin-top:15px;font-size:9px}.incharge{text-align:center;font-size:7px;font-style:italic}.no-print{margin-bottom:8px}@media print{.no-print{display:none}}</style></head><body><button class="no-print" onclick="window.print()">Print</button><div class="sheet">'+copy+copy+'</div></body></html>');
  w.document.close();
+ $('dtrMsg').innerHTML='<div class="notice ok"><b>DTR saved.</b> Print Preview is showing the exact times currently encoded in the form.</div>';
 }
 const EXAM_SCHEDULE_DATA=[["PHOENIX","MARCO",[["8:30-9:30","MAPEH MARCO"],["10:00-11:00","ESP HAZEL"],["1:00-2:00","TLE 7 MARIE ANN"],["3:00-4:00","BILLY MATH"]],[["8:30-9:30","FILIPINO NENITA"],["10:00-11:00","SCIENCE CHARMAINE F"],["1:00-2:00","AP AIRAH SOFIA"],["2:30-3:30","ENGLISH HAZEL"]]],["AMAZON","HAZEL",[["8:30-9:30","ESP HAZEL"],["10:00-11:00","MAPEH MARCO"],["1:00-2:00","TLE 7 NICCA"],["3:00-4:00","FILIPINO NENITA"]],[["8:30-9:30","BILLY MATH"],["10:00-11:00","AP AIRAH SOFIA"],["1:00-2:00","ENGLISH HAZEL"],["2:30-3:30","SCIENCE CHARMAINE F"]]],["CALYPSO","BILLY",[["8:30-9:30","BILLY MATH"],["10:00-11:00","SCIENCE CHARMAINE"],["1:00-2:00","TLE 7 ALINE"],["3:00-4:00","WILMA FILIPINO"]],[["8:30-9:30","MAPEH MARVIN DLC"],["10:00-11:00","VALUES BRYAN TH"],["1:00-2:00","VANESSA ENGLISH"],["2:30-3:30","AP AIRAH SOFIA"]]],["PEGASUS","CHARMAINE",[["8:30-9:30","SCIENCE CHARMAINE"],["10:00-11:00","VANESSA ENGLISH"],["1:00-2:00","TLE 7 AILEEN"],["3:00-4:00","AP AIRAH SOFIA"]],[["8:30-9:30","VALUES BRYAN"],["10:00-11:00","MAPEH MARVIN DLC"],["1:00-2:00","BILLY MATH"],["2:30-3:30","WILMA FILIPINO"]]],["ANDROMEDA","RUBY",[["8:30-9:30","SCIENCE RUBY"],["10:00-11:00","AIDA MATH"],["1:00-2:00","FILIPINO RUSCHELLE"],["3:00-4:00","VAL ED DEXTER F"]],[["8:30-9:30","JONATHAN MAPEH"],["10:00-11:00","ENGLISH ZYRELLE"],["1:00-2:00","AP BEVS"],["2:30-3:30","TLE 7 AILEEN"]]],["GEMINI","JONATHAN",[["8:30-9:30","JONATHAN MAPEH"],["10:00-11:00","AP BEVS"],["1:00-2:00","ENGLISH ZYRELLE"],["3:00-4:00","FILIPINO RUSCHELLE"]],[["8:30-9:30","VAL ED DEXTER"],["10:00-11:00","TLE 8 ALINE"],["1:00-2:00","AIDA MATH"],["2:30-3:30","SCIENCE RUBY"]]],["LEO","LOVELYN",[["8:30-9:30","TLE LOVELYN"],["10:00-11:00","WILMA FILIPINO"],["1:00-2:00","AIDA MATH"],["3:00-4:00","MAPEH BRYAN"]],[["8:30-9:30","ENGLISH ZYRELLE"],["10:00-11:00","SCIENCE RUBY"],["1:00-2:00","VAL ED DEXTER f"],["2:30-3:30","AP BEVS"]]],["ORION","BEVS",[["8:30-9:30","AP BEVS"],["10:00-11:00","MAPEH BRYAN"],["1:00-2:00","WILMA FILIPINO"],["3:00-4:00","TLE 7 NICCA"]],[["8:30-9:30","VAL ED - PJ"],["10:00-11:00","AIDA MATH"],["1:00-2:00","SCIENCE RUBY"],["2:30-3:30","ENGLISH ZYRELLE"]]],["AMIHAN","NITZ",[["8:30-9:30","FILIPINO"],["10:00-11:00","TLE 9"],["1:00-2:00","AP JERWIN"],["3:00-4:00","MATH MARY JOY"]],[["8:30-9:30","MAPEH MARCO"],["10:00-11:00","LYNJELLE VAL ED"],["1:00-2:00","ENGLISH KATH"],["2:30-3:30","SCIENCE JMC"]]],["MAKILING","RUSCHELLE",[["8:30-9:30","FILIPINO  RUSCHELLE"],["10:00-11:00","TLE 9"],["1:00-2:00","MATH MAJOY"],["3:00-4:00","LYNJELLE VAL ED"]],[["8:30-9:30","ENGLISH KATH"],["10:00-11:00","SCIENCE JMC"],["1:00-2:00","MAPEH- PJ"],["2:30-3:30","AP JERWIN"]]],["HABAGAT","MAJOY",[["8:30-9:30","MATH MAJOY"],["10:00-11:00","TLE"],["1:00-2:00","JONATHAN MAPEH"],["3:00-4:00","SCIENCE JMC"]],[["8:30-9:30","AP JERWIN"],["10:00-11:00","ENGLISH KATH"],["1:00-2:00","FILIPINO NENITA"],["2:30-3:30","LYNJELLE VAL ED"]]],["KANLAON","KATHLYN",[["8:30-9:30","ENGLISH KATH"],["10:00-11:00","TLE 9"],["1:00-2:00","VALUES BRYAN"],["3:00-4:00","MAPEH- PJ"]],[["8:30-9:30","FILIPINO RUSCHELLE"],["10:00-11:00","AP JERWIN"],["1:00-2:00","LYNJELLE VAL ED"],["2:30-3:30","MATH MAJOY"]]],["APOLLO","CAROL",[["8:30-9:30","AP CAROL"],["10:00-11:00","MELVILYN ENGLISH"],["1:00-2:00","HAZEL MAPEH"],["3:00-4:00","TLE 10"]],[["8:30-9:30","LYNJELLE VAL ED"],["10:00-11:00","SCIENCE TINA F"],["1:00-2:00","KC MATH MTWTH"],["2:30-3:30","FILIPINO JOEY"]]],["CERES","KC",[["8:30-9:30","KC MATH"],["10:00-11:00","FILIPINO JOEY"],["1:00-2:00","MELVILYN ENGLISH"],["3:00-4:00","TLE 10"]],[["8:30-9:30","AP CAROL"],["10:00-11:00","HAZEL MAPEH"],["1:00-2:00","LYNJELLE VAL ED WTHF"],["2:30-3:30","SCIENCE TINA"]]],["CUPID","JOEY",[["8:30-9:30","FILIPINO JOEY"],["10:00-11:00","AP CAROL"],["1:00-2:00","MAPEH DEXTER"],["3:00-4:00","TLE 10"]],[["8:30-9:30","SCIENCE TINA"],["10:00-11:00","VAL ED - PJ"],["1:00-2:00","ENGLISH  MELISSA"],["2:30-3:30","KC MATH"]]],["FLORA","TINA",[["8:30-9:30","SCIENCE TINA"],["10:00-11:00","KC MATH"],["1:00-2:00","VAL ED - PJ"],["3:00-4:00","TLE 10"]],[["8:30-9:30","FILIPINO JOEY"],["10:00-11:00","MAPEH DEXTER"],["1:00-2:00","AP CAROL"],["2:30-3:30","ENGLISH  MELISSA"]]],["WW","MELISSA",[["8:30-9:30","CREATIVE WRITING MELISSA"],["10:00-11:00","IRAH CAREER"],["1:00-2:00","GEN SCIENCE CRISTINA"],["3:00-4:00","GEN MATH ANGIE"]],[["8:30-9:30","HISTORY DANIEL"],["10:00-11:00","VANESSA ENGLISH"],["1:00-2:00","KOM VENA"]]],["MARX","RANDY",[["8:30-9:30","POLITICS RANDY"],["10:00-11:00","ORAL COM MELISSA"],["1:00-2:00","HISTORY BEVS"],["3:00-4:00","SCIENCE JMC"]],[["8:30-9:30","IRAH CAREER"],["10:00-11:00","BILLY GEN MATH"],["2:30-3:30","KOM VENA"]]],["NEWTON","JEERY",[["8:30-9:30","FINITE MATH JERRY"],["10:00-11:00","KOM VENA"],["1:00-2:00","IRAH CAREER"],["3:00-4:00","GEN SCIENCE RUBY"]],[["8:30-9:30","GEN MATH ANGIE"],["10:00-11:00","FINITE MATH JERRY"],["1:00-2:00","HISTORY DANIEL"]]],["CANTOR","VENA",[["8:30-9:30","KOM VENA"],["10:00-11:00","GEN MATH ANGIE"],["1:00-2:00","HISTORY AIRAH SOFIA"],["3:00-4:00","ORAL COM MELISSA"]],[["8:30-9:30","ORG MGT NICCA"],["10:00-11:00","AMBAY CAREER"],["1:00-2:00","SCIENCE CHARMAINE"]]],["CURIE","HARLEY",[["8:30-9:30","GEN MATH HARLEY"],["10:00-11:00","HISTORY AIRAH SOFIA"],["1:00-2:00","ORAL COM MELISSA"],["3:00-4:00","IRAH CAREER"]],[["8:30-9:30","KOM VENA"],["10:00-11:00","GEN BIO 1 CRISTINA"],["1:00-2:00","SCIENCE TINA"]]],["GUERRERO","JOHN MARVIN",[["8:30-9:30","OAP JMT / GENA BC"],["10:00-11:00","SCIENCE JMC"],["1:00-2:00","KOM VENA"],["3:00-4:00","HISTORY JMT"]],[["8:30-9:30","GEN MATH MAJOY"],["10:00-11:00","IRAH CAREER"],["2:30-3:30","VANESSA ENGLISH"]]],["SHAKESPEARE","HAZEL",[["8:30-9:30","HAZEL CREATIVE WRITING"],["10:00-11:00","PHILO DANIEL"],["3:00-4:00","PR2 HARLEY"]],[["8:30-9:30","UCSP HELEN"],["10:00-11:00","MIL VENA"],["2:30-3:30","PE - PJ"]]],["FROST","DANIEL",[["8:30-9:30","PHILO DANIEL"],["10:00-11:00","HAZEL CREATIVE WRITING"],["1:00-2:00","PR2 JERRY"]],[["8:30-9:30","MIL WILMA"],["10:00-11:00","PE MARCO"],["1:00-2:00","UCSP MARVIN DLC"]]],["TESLA","ANGELENE",[["8:30-9:30","P6 ANGIE"],["10:00-11:00","PE MARVIN DLC"],["1:00-2:00","UCSP RANDY"],["3:00-4:00","PHILO ZYRELLE"]],[["8:30-9:30","MIL LOVELYN"],["10:00-11:00","PR2 HARLEY"]]],["MENDEL","CRISTINA",[["8:30-9:30","GEN BIO 1 CRISTINA"],["10:00-11:00","UCSP KATH"],["1:00-2:00","PHILO GENA"],["3:00-4:00","PE MARVIN DLC"]],[["8:30-9:30","MIL AMBAY"],["10:00-11:00","PR2 HELEN"]]],["LOVELACE","HELEN",[["8:30-9:30","PR 2 HELEN"],["10:00-11:00","PE - PJ"],["3:00-4:00","MIL VENA"]],[["8:30-9:30","PHILO GENA"],["10:00-11:00","UCSP RANDY"],["1:00-2:00","FABM JERRY"]]],["RAMIREZ","VANESSA",[["8:30-9:30","UCSP VANESSA"],["10:00-11:00","PR2 HARLEY"],["1:00-2:00","OAP 2 JMT"]],[["8:30-9:30","PE - PJ"],["10:00-11:00","ACP 2 ABUMANGLAG"],["1:00-2:00","MIL MAAN"]]],["VELASCO TVL B","GENA",[["8:30-9:30","PE MARVIN DLC"],["10:00-11:00","GENA BC 3"],["1:00-2:00","MIL AILEEN"],["3:00-4:00","PR2 HELEN"]],[["8:30-9:30","BC MCOLOBONG"],["10:00-11:00","UCSP VANESSA"]]],["11 ALS AGRI","",[],[]],["12 ALS AGRI","",[],[]],["12 ALS BC","",[],[]]];
 function renderExamSchedule(){
