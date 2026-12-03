@@ -541,7 +541,7 @@ body.portal-logged-in .top{position:sticky;top:0;z-index:45;box-shadow:0 4px 20p
       <tbody id="dtrRows"></tbody>
     </table>
   </div>
-  <div class="dtr-note">Saturdays and Sundays are automatically marked. For an absence or official activity, choose <b>Absent / Reason</b> for that day and select or type the reason. The printed DTR will show the reason instead of time entries.</div>
+  <div class="dtr-note">Enter time as h:mm without AM or PM; use the morning and afternoon columns. Morning departure at 12:xx is noon. Saturdays and Sundays are automatically marked. For an absence or official activity, choose <b>Absent / Reason</b> for that day and select or type the reason. The printed DTR will show the reason instead of time entries.</div>
   <div id="dtrMsg"></div>
 </div>
 <div class="card" id="examScheduleCard">
@@ -1353,7 +1353,7 @@ function dtrWeekendLabel(monthStr,day){
  const parts=monthStr.split('-'),dt=new Date(Number(parts[0]),Number(parts[1])-1,day,12);
  const w=dt.getDay();return w===6?'SAT':w===0?'SUN':'';
 }
-function dtrTimeValue(v){return v?String(v).slice(0,5):''}
+function dtrTimeValue(v){const m=String(v||'').match(/^(\d{1,2}):(\d{2})/);return m?(Number(m[1])%12||12)+':'+m[2]:''}
 async function loadDtrMonth(force=false){
  const month=$('dtrMonth')?.value||today().slice(0,7);
  if(!user||!$('dtrRows'))return;
@@ -1382,10 +1382,10 @@ function renderDtr(){
      html+='<tr data-dtr-day="'+d+'" class="'+(isReason?'dtr-reason-row':'')+'">'+
        '<td>'+d+'</td>'+
        '<td><select class="dtr-entry-mode" data-field="entry_mode"><option value="time"'+(!isReason?' selected':'')+'>Time Entry</option><option value="reason"'+(isReason?' selected':'')+'>Absent / Reason</option></select></td>'+
-       '<td><input type="text" inputmode="numeric" maxlength="5" placeholder="HH:MM" data-field="am_arrival" value="'+esc(dtrTimeValue(r.am_arrival))+'"'+(isReason?' style="display:none"':'')+'></td>'+
-       '<td><input type="text" inputmode="numeric" maxlength="5" placeholder="HH:MM" data-field="am_departure" value="'+esc(dtrTimeValue(r.am_departure))+'"'+(isReason?' style="display:none"':'')+'></td>'+
-       '<td><input type="text" inputmode="numeric" maxlength="5" placeholder="HH:MM" data-field="pm_arrival" value="'+esc(dtrTimeValue(r.pm_arrival))+'"'+(isReason?' style="display:none"':'')+'></td>'+
-       '<td><input type="text" inputmode="numeric" maxlength="5" placeholder="HH:MM" data-field="pm_departure" value="'+esc(dtrTimeValue(r.pm_departure))+'"'+(isReason?' style="display:none"':'')+'></td>'+
+       '<td><input type="text" inputmode="numeric" maxlength="5" placeholder="h:mm" data-field="am_arrival" value="'+esc(dtrTimeValue(r.am_arrival))+'"'+(isReason?' style="display:none"':'')+'></td>'+
+       '<td><input type="text" inputmode="numeric" maxlength="5" placeholder="h:mm" data-field="am_departure" value="'+esc(dtrTimeValue(r.am_departure))+'"'+(isReason?' style="display:none"':'')+'></td>'+
+       '<td><input type="text" inputmode="numeric" maxlength="5" placeholder="h:mm" data-field="pm_arrival" value="'+esc(dtrTimeValue(r.pm_arrival))+'"'+(isReason?' style="display:none"':'')+'></td>'+
+       '<td><input type="text" inputmode="numeric" maxlength="5" placeholder="h:mm" data-field="pm_departure" value="'+esc(dtrTimeValue(r.pm_departure))+'"'+(isReason?' style="display:none"':'')+'></td>'+
        '<td><input type="number" min="0" max="23" data-field="undertime_hours" value="'+esc(r.undertime_hours??'')+'"'+(isReason?' style="display:none"':'')+'></td>'+
        '<td><input type="number" min="0" max="59" data-field="undertime_minutes" value="'+esc(r.undertime_minutes??'')+'"'+(isReason?' style="display:none"':'')+'></td>'+
        '<td><select class="dtr-reason-select" data-field="reason_select"'+(!isReason?' style="display:none"':'')+'><option value="">Select reason</option>'+reasonOptions.map(x=>'<option value="'+esc(x)+'"'+(((known?reason:(isReason?'Other':''))===x)?' selected':'')+'>'+esc(x)+'</option>').join('')+'</select>'+
@@ -1424,14 +1424,17 @@ function renderDtr(){
  });
 }
 
-function normalizeDtrClock(value){
+function normalizeDtrClock(value,field,previous){
  const v=String(value||'').trim();
  if(!v)return '';
  const m=v.match(/^(\d{1,2}):(\d{2})$/);
- if(!m)throw new Error('Enter time using HH:MM only, for example 07:30 or 13:15.');
+ if(!m)throw new Error('Enter time using h:mm, for example 7:30 or 1:15.');
  const h=Number(m[1]),min=Number(m[2]);
- if(h<0||h>23||min<0||min>59)throw new Error('Enter a valid 24-hour time from 00:00 to 23:59.');
- return String(h).padStart(2,'0')+':'+String(min).padStart(2,'0');
+ if(h<1||h>12||min>59)throw new Error('Enter a valid 12-hour time from 1:00 to 12:59.');
+ if(previous&&dtrTimeValue(previous)===(h+':'+m[2]))return String(previous).slice(0,5);
+ const afternoon=field.startsWith('pm_')||(field==='am_departure'&&h===12);
+ const hour=h%12+(afternoon?12:0);
+ return String(hour).padStart(2,'0')+':'+m[2];
 }
 function collectDtrRows(){
  const month=$('dtrMonth').value||today().slice(0,7),rows=[];
@@ -1451,10 +1454,10 @@ function collectDtrRows(){
    }
    const row={
      user_id:user.id,dtr_month:month+'-01',day_no:day,
-     am_arrival:isReason?null:(normalizeDtrClock(get('am_arrival'))||null),
-     am_departure:isReason?null:(normalizeDtrClock(get('am_departure'))||null),
-     pm_arrival:isReason?null:(normalizeDtrClock(get('pm_arrival'))||null),
-     pm_departure:isReason?null:(normalizeDtrClock(get('pm_departure'))||null),
+     am_arrival:isReason?null:(normalizeDtrClock(get('am_arrival'),'am_arrival',(dtrRecords||[]).find(x=>Number(x.day_no)===day)?.am_arrival)||null),
+     am_departure:isReason?null:(normalizeDtrClock(get('am_departure'),'am_departure',(dtrRecords||[]).find(x=>Number(x.day_no)===day)?.am_departure)||null),
+     pm_arrival:isReason?null:(normalizeDtrClock(get('pm_arrival'),'pm_arrival',(dtrRecords||[]).find(x=>Number(x.day_no)===day)?.pm_arrival)||null),
+     pm_departure:isReason?null:(normalizeDtrClock(get('pm_departure'),'pm_departure',(dtrRecords||[]).find(x=>Number(x.day_no)===day)?.pm_departure)||null),
      undertime_hours:isReason?null:(get('undertime_hours')===''?null:Number(get('undertime_hours'))),
      undertime_minutes:isReason?null:(get('undertime_minutes')===''?null:Number(get('undertime_minutes'))),
      remarks:reason||null
@@ -1481,10 +1484,10 @@ function collectDtrDay(day){
  }
  return {
    user_id:user.id,dtr_month:month+'-01',day_no:Number(day),
-   am_arrival:isReason?null:(normalizeDtrClock(get('am_arrival'))||null),
-   am_departure:isReason?null:(normalizeDtrClock(get('am_departure'))||null),
-   pm_arrival:isReason?null:(normalizeDtrClock(get('pm_arrival'))||null),
-   pm_departure:isReason?null:(normalizeDtrClock(get('pm_departure'))||null),
+   am_arrival:isReason?null:(normalizeDtrClock(get('am_arrival'),'am_arrival',(dtrRecords||[]).find(x=>Number(x.day_no)===day)?.am_arrival)||null),
+   am_departure:isReason?null:(normalizeDtrClock(get('am_departure'),'am_departure',(dtrRecords||[]).find(x=>Number(x.day_no)===day)?.am_departure)||null),
+   pm_arrival:isReason?null:(normalizeDtrClock(get('pm_arrival'),'pm_arrival',(dtrRecords||[]).find(x=>Number(x.day_no)===day)?.pm_arrival)||null),
+   pm_departure:isReason?null:(normalizeDtrClock(get('pm_departure'),'pm_departure',(dtrRecords||[]).find(x=>Number(x.day_no)===day)?.pm_departure)||null),
    undertime_hours:isReason?null:(get('undertime_hours')===''?null:Number(get('undertime_hours'))),
    undertime_minutes:isReason?null:(get('undertime_minutes')===''?null:Number(get('undertime_minutes'))),
    remarks:reason||null
