@@ -277,6 +277,9 @@ body.portal-logged-in .top{position:sticky;top:0;z-index:45;box-shadow:0 4px 20p
 .dtr-reason-select,.dtr-reason-other{width:100%;min-width:130px;padding:7px 5px;border:1px solid #cbd5e1;border-radius:7px;font:inherit;background:#fff}
 .dtr-reason-row td{background:#fffaf0}
 
+
+.dtr-save-day{font-size:12px}
+
 </style>
 </head>
 <body>
@@ -523,7 +526,7 @@ body.portal-logged-in .top{position:sticky;top:0;z-index:45;box-shadow:0 4px 20p
   <div class="dtr-table-wrap">
     <table class="dtr-table">
       <thead>
-        <tr><th rowspan="2">Day</th><th rowspan="2">Entry</th><th colspan="2">A.M.</th><th colspan="2">P.M.</th><th colspan="2">Undertime</th><th rowspan="2">Reason</th></tr>
+        <tr><th rowspan="2">Day</th><th rowspan="2">Entry</th><th colspan="2">A.M.</th><th colspan="2">P.M.</th><th colspan="2">Undertime</th><th rowspan="2">Reason</th><th rowspan="2">Save</th></tr>
         <tr><th>Arrival</th><th>Departure</th><th>Arrival</th><th>Departure</th><th>Hours</th><th>Minutes</th></tr>
       </thead>
       <tbody id="dtrRows"></tbody>
@@ -999,7 +1002,7 @@ body.portal-logged-in .top{position:sticky;top:0;z-index:45;box-shadow:0 4px 20p
 <script src="https://cdn.jsdelivr.net/npm/jspdf-autotable@3.8.4/dist/jspdf.plugin.autotable.min.js"></script>
 <script src="online-config.js"></script>
 <script>
-const PORTAL_BUILD_ID='2026-12-03-1655';
+const PORTAL_BUILD_ID='2026-12-03-1715';
 const cfg=window.BNHS_ONLINE_CONFIG||{};let sb=null,user=null,profile=null,enteringUserId=null,profiles={},leaves=[],schedules=[],assignments=[],staff=[],activationStatus={},activationCodes={},slotOverrides={},announcements=[],schoolActivities=[],masterTeachers=[],mtAssignments=[],mtObservations=[],mtCoaching=[],mtCompliance=[],principalSummary={},blockedDates={},dtrRecords=[],dtrLoadedMonth='',pendingRelieverSelections={},cursor=new Date(),activityCursor=new Date();cursor.setDate(1);
 const $=id=>document.getElementById(id),iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'),today=()=>iso(new Date());
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -1042,6 +1045,9 @@ function setupCollapsibleAdminSections(){
      apply();
    };
    apply();
+ });
+ body.querySelectorAll('.dtr-save-day').forEach(btn=>{
+   btn.onclick=()=>saveDtrDay(Number(btn.dataset.saveDay),btn);
  });
 }
 
@@ -1363,7 +1369,7 @@ function renderDtr(){
  for(let d=1;d<=days;d++){
    const wk=dtrWeekendLabel(month,d),r=byDay[d]||{},reason=String(r.remarks||'').trim();
    if(wk){
-     html+='<tr class="dtr-weekend"><td>'+d+'</td><td colspan="8">'+wk+'</td></tr>';
+     html+='<tr class="dtr-weekend"><td>'+d+'</td><td colspan="9">'+wk+'</td></tr>';
    }else{
      const isReason=!!reason;
      const known=reasonOptions.includes(reason);
@@ -1378,6 +1384,7 @@ function renderDtr(){
        '<td><input type="number" min="0" max="59" data-field="undertime_minutes" value="'+esc(r.undertime_minutes??'')+'"'+(isReason?' style="display:none"':'')+'></td>'+
        '<td><select class="dtr-reason-select" data-field="reason_select"'+(!isReason?' style="display:none"':'')+'><option value="">Select reason</option>'+reasonOptions.map(x=>'<option value="'+esc(x)+'"'+(((known?reason:(isReason?'Other':''))===x)?' selected':'')+'>'+esc(x)+'</option>').join('')+'</select>'+
        '<input class="dtr-reason-other" data-field="reason_other" placeholder="Write reason" value="'+esc((isReason&&!known)?reason:'')+'"'+(!(isReason&&!known)?' style="display:none"':'')+'></td>'+
+       '<td><button type="button" class="btn primary dtr-save-day" data-save-day="'+d+'" style="padding:7px 10px;white-space:nowrap">Save</button></td>'+
      '</tr>';
    }
  }
@@ -1436,6 +1443,60 @@ function collectDtrRows(){
    if(row.remarks||row.am_arrival||row.am_departure||row.pm_arrival||row.pm_departure||row.undertime_hours!==null||row.undertime_minutes!==null)rows.push(row);
  });
  return rows;
+}
+
+function collectDtrDay(day){
+ const tr=$('dtrRows')?.querySelector('tr[data-dtr-day="'+day+'"]');
+ if(!tr)return null;
+ const get=f=>tr.querySelector('[data-field="'+f+'"]')?.value||'';
+ const month=$('dtrMonth').value||today().slice(0,7);
+ const isReason=get('entry_mode')==='reason';
+ let reason='';
+ if(isReason){
+   const selected=get('reason_select');
+   reason=selected==='Other'?(get('reason_other').trim()||'Other'):selected;
+   if(!reason){
+     const err=new Error('Select a reason before saving this DTR day.');
+     err.dtrDay=day;throw err;
+   }
+ }
+ return {
+   user_id:user.id,dtr_month:month+'-01',day_no:Number(day),
+   am_arrival:isReason?null:(get('am_arrival')||null),
+   am_departure:isReason?null:(get('am_departure')||null),
+   pm_arrival:isReason?null:(get('pm_arrival')||null),
+   pm_departure:isReason?null:(get('pm_departure')||null),
+   undertime_hours:isReason?null:(get('undertime_hours')===''?null:Number(get('undertime_hours'))),
+   undertime_minutes:isReason?null:(get('undertime_minutes')===''?null:Number(get('undertime_minutes'))),
+   remarks:reason||null
+ };
+}
+async function saveDtrDay(day,btn){
+ if(!user)return;
+ const row=collectDtrDay(day);if(!row)return;
+ const hasData=row.remarks||row.am_arrival||row.am_departure||row.pm_arrival||row.pm_departure||row.undertime_hours!==null||row.undertime_minutes!==null;
+ const oldText=btn?.textContent||'Save';
+ if(btn){btn.disabled=true;btn.textContent='Saving...';}
+ try{
+   const existing=(dtrRecords||[]).find(x=>Number(x.day_no)===Number(day));
+   let res;
+   if(hasData){
+     res=existing
+       ?await sb.from('wellness_portal_dtr').update(row).eq('id',existing.id)
+       :await sb.from('wellness_portal_dtr').insert(row);
+   }else if(existing){
+     res=await sb.from('wellness_portal_dtr').delete().eq('id',existing.id);
+   }else{
+     res={error:null};
+   }
+   if(res.error)throw res.error;
+   $('dtrMsg').innerHTML='<div class="notice ok">Day '+day+' saved successfully.</div>';
+   dtrLoadedMonth='';await loadDtrMonth(true);
+ }catch(e){
+   $('dtrMsg').innerHTML='<div class="notice err">'+esc((e.dtrDay?'Day '+e.dtrDay+': ':'')+(e.message||'Unable to save this DTR day.'))+'</div>';
+ }finally{
+   if(btn){btn.disabled=false;btn.textContent=oldText;}
+ }
 }
 async function saveDtrMonth(){
  if(!user)return false;
