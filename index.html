@@ -729,7 +729,7 @@ body.portal-logged-in .top{position:sticky;top:0;z-index:45;box-shadow:0 4px 20p
 <noscript><div style="max-width:760px;margin:20px auto;padding:16px;background:#fff1f2;border:1px solid #fecdd3;border-radius:12px;color:#9f1239;font-family:Arial">JavaScript is required to open the BNHS Wellness Leave Portal.</div></noscript>
 <script src="online-config.js"></script>
 <script>
-const PORTAL_BUILD_ID='2026-12-03-1005';
+const PORTAL_BUILD_ID='2026-12-03-1020';
 const cfg=window.BNHS_ONLINE_CONFIG||{};let sb=null,user=null,profile=null,enteringUserId=null,profiles={},leaves=[],schedules=[],assignments=[],staff=[],activationStatus={},activationCodes={},slotOverrides={},announcements=[],schoolActivities=[],principalSummary={},blockedDates={},pendingRelieverSelections={},cursor=new Date(),activityCursor=new Date();cursor.setDate(1);
 const $=id=>document.getElementById(id),iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'),today=()=>iso(new Date());
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -1175,6 +1175,27 @@ async function memoSignedUrl(path){
  }catch(e){return null}
 }
 
+async function emailOfficialMemoToTeachers(announcementId){
+ if(!announcementId)return {sent:false,error:'Announcement ID unavailable.'};
+ try{
+   const {data:{session}}=await sb.auth.getSession();
+   if(!session?.access_token)return {sent:false,error:'Admin session expired.'};
+   const resp=await fetch(cfg.supabaseUrl+'/functions/v1/email-announcement',{
+     method:'POST',
+     headers:{
+       'Authorization':'Bearer '+session.access_token,
+       'apikey':cfg.supabasePublishableKey,
+       'Content-Type':'application/json'
+     },
+     body:JSON.stringify({announcement_id:announcementId})
+   });
+   const out=await resp.json().catch(()=>({}));
+   return {...out,http_ok:resp.ok,status:resp.status};
+ }catch(e){
+   return {sent:false,error:e?.message||'Email notification failed.'};
+ }
+}
+
 async function postOfficialMemo(){
  if(!canManageOfficialMemos())return;
  const messageBoxes=[...document.querySelectorAll('.officialMemoMessage')];
@@ -1226,7 +1247,7 @@ async function postOfficialMemo(){
    }
 
    const first=uploaded[0]||null;
-   const {error}=await sb.from('wellness_portal_announcements').insert({
+   const {data:savedMemo,error}=await sb.from('wellness_portal_announcements').insert({
      message:message||'Official memo attachment',
      posted_by:user.id,
      posted_by_name:profile.teacher_name,
@@ -1238,12 +1259,27 @@ async function postOfficialMemo(){
    });
    if(error)throw error;
    memoSaved=true;
+   const savedRow=Array.isArray(savedMemo)?savedMemo[0]:savedMemo;
+   const announcementId=savedRow?.id||null;
+
+   let emailResult={sent:false,error:'Email notification was not attempted.'};
+   if(announcementId)emailResult=await emailOfficialMemoToTeachers(announcementId);
 
    const wrap=$('officialMemoMessages');
    if(wrap)wrap.innerHTML='<div class="official-memo-message-row" style="display:flex;gap:8px;align-items:flex-start;margin-bottom:8px"><textarea class="officialMemoMessage" rows="3" placeholder="Message 1..." style="width:100%;padding:12px;border:1px solid #cbd5e1;border-radius:10px;font-size:14px;resize:vertical"></textarea></div>';
    if(fileInput)fileInput.value='';
    if($('officialMemoFilePreview'))$('officialMemoFilePreview').innerHTML='';
-   if($('officialMemoMsg'))$('officialMemoMsg').innerHTML='<div class="notice ok">Official memo posted'+(uploaded.length?' with '+uploaded.length+' attachment(s)':'')+'.</div>';
+   if($('officialMemoMsg')){
+     let emailNote='';
+     if(emailResult?.sent){
+       emailNote='<br><b>Email notification sent to '+Number(emailResult.recipients||0)+' teacher(s).</b>';
+     }else if(emailResult?.configured===false){
+       emailNote='<br><span class="muted">Memo posted, but teacher email notifications are not configured yet.</span>';
+     }else if(emailResult?.error){
+       emailNote='<br><span class="muted">Memo posted. Email notification: '+esc(emailResult.error)+'</span>';
+     }
+     $('officialMemoMsg').innerHTML='<div class="notice ok">Official memo posted'+(uploaded.length?' with '+uploaded.length+' attachment(s)':'')+'.'+emailNote+'</div>';
+   }
 
    try{await refresh()}catch(renderError){
      console.error('Memo saved; refresh/render error:',renderError);
