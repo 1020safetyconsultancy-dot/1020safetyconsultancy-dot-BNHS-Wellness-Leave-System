@@ -200,6 +200,33 @@ body.portal-logged-in .top{position:sticky;top:0;z-index:45;box-shadow:0 4px 20p
 .mt-status-open{background:#fff7ed;color:#9a3412}.mt-status-done{background:#ecfdf5;color:#166534}
 @media(max-width:850px){.mt-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}.mt-grid,.mt-form{grid-template-columns:1fr}.mt-form .wide{grid-column:auto}}
 
+
+/* ===== Dashboard UX Refresh ===== */
+.portal-hero{background:linear-gradient(135deg,#0d5db8,#1d78d6);color:#fff;border-radius:20px;padding:22px;box-shadow:0 14px 34px #0b5fc622;margin-bottom:16px}
+.portal-hero .portal-kicker{opacity:.9;font-size:12px;font-weight:800;text-transform:uppercase;letter-spacing:.04em}
+.portal-hero h2{margin:6px 0 4px;font-size:28px}
+.portal-hero p{margin:0;opacity:.92}
+.portal-metrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-top:18px}
+.portal-metric{background:#ffffff18;border:1px solid #ffffff33;border-radius:14px;padding:14px;backdrop-filter:blur(4px)}
+.portal-metric .label{font-size:11px;text-transform:uppercase;font-weight:800;opacity:.9}.portal-metric .value{font-size:28px;font-weight:900;margin-top:3px}.portal-metric .sub{font-size:11px;opacity:.86;margin-top:2px}
+.dashboard-grid{display:grid;grid-template-columns:1.15fr .85fr;gap:16px;margin-bottom:16px}
+.dashboard-today,.dashboard-tasks,.dashboard-quick-card{border-radius:16px}
+.dashboard-today{border-left:5px solid #0f8b8d;background:linear-gradient(145deg,#f6ffff,#fff)}
+.dashboard-tasks{border-left:5px solid #d97706;background:linear-gradient(145deg,#fffaf3,#fff)}
+.dashboard-quick-card{border-left:5px solid #1769d2;background:linear-gradient(145deg,#f6faff,#fff)}
+.dashboard-quick-actions{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:12px}
+.dashboard-quick-actions button{min-height:58px;text-align:left;padding:12px 14px;border-radius:12px;border:1px solid #dbe7f3;background:#fff;color:#173b60;font-weight:800;cursor:pointer}
+.dashboard-quick-actions button:hover{border-color:#8ab8ec;box-shadow:0 5px 14px #1769d214}
+.dashboard-task-item{display:flex;gap:10px;align-items:flex-start;padding:10px 0;border-bottom:1px solid #edf2f7}.dashboard-task-item:last-child{border-bottom:0}
+.dashboard-task-dot{width:10px;height:10px;border-radius:50%;margin-top:5px;flex:0 0 auto;background:#d97706}
+.dashboard-task-dot.urgent{background:#dc2626}.dashboard-task-dot.ok{background:#16a34a}.dashboard-task-title{font-weight:800;color:#334155}.dashboard-task-meta{font-size:12px;color:#64748b;margin-top:2px}
+.dashboard-section-title{font-size:18px;font-weight:900;color:#173b60;margin:0}
+.dashboard-section-sub{font-size:12px;color:#64748b;margin-top:3px}
+.portal-sidebar .portal-nav-title{margin-top:12px}
+.portal-sidebar .portal-nav-title:first-of-type{margin-top:0}
+@media(max-width:900px){.dashboard-grid{grid-template-columns:1fr}.portal-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}.dashboard-quick-actions{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:560px){.portal-hero h2{font-size:23px}.portal-metrics{grid-template-columns:1fr 1fr}.dashboard-quick-actions{grid-template-columns:1fr}.dashboard-task-item{padding:9px 0}}
+
 </style>
 </head>
 <body>
@@ -222,16 +249,18 @@ body.portal-logged-in .top{position:sticky;top:0;z-index:45;box-shadow:0 4px 20p
 <section id="app" style="display:none">
 <div class="portal-sidebar" id="portalSidebar">
   <div class="portal-brand"><b>BNHS School Portal</b><span>School Year 2026–2027</span></div>
-  <div class="portal-nav-title">Main</div>
+  <div class="portal-nav-title">Home</div>
   <button class="portal-nav-btn active" data-module="dashboard"><span class="portal-nav-icon">⌂</span>Dashboard</button>
   <button class="portal-nav-btn" data-module="announcements"><span class="portal-nav-icon">!</span>Announcements</button>
-  <button class="portal-nav-btn" data-module="leave"><span class="portal-nav-icon">L</span>Leave Management</button>
-  <button class="portal-nav-btn" data-module="calendar"><span class="portal-nav-icon">L</span>Leave Calendar</button>
+  <div class="portal-nav-title">My School</div>
   <button class="portal-nav-btn" data-module="activities"><span class="portal-nav-icon">A</span>Activities Calendar</button>
-  <button class="portal-nav-btn" data-module="relievers"><span class="portal-nav-icon">R</span>Relievers</button>
-  <button class="portal-nav-btn" data-module="documents"><span class="portal-nav-icon">D</span>Document Center</button>
-  <button class="portal-nav-btn" data-module="schedule"><span class="portal-nav-icon">S</span>Schedules</button>
   <button class="portal-nav-btn" data-module="exams"><span class="portal-nav-icon">E</span>Exam Schedule</button>
+  <button class="portal-nav-btn" data-module="schedule"><span class="portal-nav-icon">S</span>Class Schedule</button>
+  <button class="portal-nav-btn" data-module="documents"><span class="portal-nav-icon">D</span>Document Center</button>
+  <div class="portal-nav-title">Leave & Relief</div>
+  <button class="portal-nav-btn" data-module="leave"><span class="portal-nav-icon">L</span>Leave Management</button>
+  <button class="portal-nav-btn" data-module="calendar"><span class="portal-nav-icon">C</span>Leave Calendar</button>
+  <button class="portal-nav-btn" data-module="relievers"><span class="portal-nav-icon">R</span>Relievers</button>
   <div class="portal-nav-title portal-management-nav">Management</div>
   <button class="portal-nav-btn portal-role-management portal-faculty-nav" data-module="faculty"><span class="portal-nav-icon">F</span>Faculty & Staff</button>
   <button class="portal-nav-btn portal-role-management portal-monitoring-nav" data-module="monitoring"><span class="portal-nav-icon">M</span>Master Teacher Monitoring</button>
@@ -268,27 +297,64 @@ body.portal-logged-in .top{position:sticky;top:0;z-index:45;box-shadow:0 4px 20p
   <h2 id="portalModuleTitle">Dashboard</h2>
   <p id="portalModuleDescription">School information and daily tools.</p>
 </div>
+
 <div class="portal-section-label" id="portalSectionLabel">My Portal</div>
-<div class="card portal-profile-strip" id="portalProfileCard"><div class="headrow"><div class="identity"><div class="muted">Signed in as</div><strong id="teacherName">Teacher</strong><div id="accountPosition" style="font-weight:700;color:#1769d2;margin-top:2px"></div><div id="accountEmail" class="muted"></div><div class="badges"><span class="badge" id="usedBadge">0/5 days used</span><span class="badge" id="remainBadge">5 remaining</span></div></div><button class="btn secondary" id="logoutBtn">Sign Out</button></div></div>
+
+<div class="dashboard-grid" id="dashboardOverviewGrid">
+  <div class="card dashboard-today" id="todayActivitiesCard">
+    <div class="calendarHead">
+      <div>
+        <h3 class="dashboard-section-title">Today</h3>
+        <div class="dashboard-section-sub" id="todayActivitiesDate">Your school day at a glance.</div>
+      </div>
+      <button class="btn secondary" type="button" data-module="activities">Open Activities</button>
+    </div>
+    <div id="todayActivitiesList" style="margin-top:10px"></div>
+  </div>
+
+  <div class="card dashboard-tasks" id="dashboardTasksCard">
+    <div class="calendarHead">
+      <div>
+        <h3 class="dashboard-section-title">My Tasks</h3>
+        <div class="dashboard-section-sub" id="dashboardTasksSubtitle">Important actions and follow-ups.</div>
+      </div>
+    </div>
+    <div id="dashboardTasksList" style="margin-top:8px"></div>
+  </div>
+</div>
+
+<div class="card dashboard-quick-card" id="dashboardQuickActionsCard">
+  <div class="calendarHead">
+    <div>
+      <h3 class="dashboard-section-title">Quick Actions</h3>
+      <div class="dashboard-section-sub">Go straight to the tools you use most.</div>
+    </div>
+  </div>
+  <div class="dashboard-quick-actions" id="dashboardQuickActions"></div>
+</div>
+
+<div class="card portal-profile-strip" id="portalProfileCard">
+  <div class="headrow">
+    <div class="identity">
+      <div class="muted">Signed in as</div>
+      <strong id="teacherName">Teacher</strong>
+      <div id="accountPosition" style="font-weight:700;color:#1769d2;margin-top:2px"></div>
+      <div id="accountEmail" class="muted"></div>
+      <div class="badges"><span class="badge" id="usedBadge">0/5 days used</span><span class="badge" id="remainBadge">5 remaining</span></div>
+    </div>
+    <button class="btn secondary" id="logoutBtn">Sign Out</button>
+  </div>
+</div>
+
 <div class="card dashboard-memo-card" id="dashboardMemosCard">
   <div class="calendarHead">
     <div>
-      <h3 style="margin:0">Latest Official Memos</h3>
-      <div class="muted">Important notices posted by the School Principal or System Administrator.</div>
+      <h3 class="dashboard-section-title">Latest Official Memos</h3>
+      <div class="dashboard-section-sub">Latest important school notices.</div>
     </div>
-    <button class="btn secondary" type="button" data-module="announcements">View All Memos</button>
+    <button class="btn secondary" type="button" data-module="announcements">View All</button>
   </div>
   <div id="dashboardMemos" class="dashboard-memo-list"></div>
-</div>
-<div class="card" id="todayActivitiesCard" style="border-left:5px solid #0f8b8d!important;background:linear-gradient(145deg,#f7ffff,#ffffff)">
-  <div class="calendarHead">
-    <div>
-      <h3 style="margin:0">Today’s Activities / Things To Do</h3>
-      <div class="muted" id="todayActivitiesDate">Based on the official School Activities Calendar.</div>
-    </div>
-    <button class="btn secondary" type="button" data-module="activities">View Activities Calendar</button>
-  </div>
-  <div id="todayActivitiesList" style="margin-top:12px"></div>
 </div>
 <div id="adminCollapseControls" class="card" style="display:none;padding:10px 14px">
   <div style="display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap">
@@ -841,7 +907,7 @@ body.portal-logged-in .top{position:sticky;top:0;z-index:45;box-shadow:0 4px 20p
 <noscript><div style="max-width:760px;margin:20px auto;padding:16px;background:#fff1f2;border:1px solid #fecdd3;border-radius:12px;color:#9f1239;font-family:Arial">JavaScript is required to open the BNHS Wellness Leave Portal.</div></noscript>
 <script src="online-config.js"></script>
 <script>
-const PORTAL_BUILD_ID='2026-12-03-1115';
+const PORTAL_BUILD_ID='2026-12-03-1305';
 const cfg=window.BNHS_ONLINE_CONFIG||{};let sb=null,user=null,profile=null,enteringUserId=null,profiles={},leaves=[],schedules=[],assignments=[],staff=[],activationStatus={},activationCodes={},slotOverrides={},announcements=[],schoolActivities=[],masterTeachers=[],mtAssignments=[],mtObservations=[],mtCoaching=[],mtCompliance=[],principalSummary={},blockedDates={},pendingRelieverSelections={},cursor=new Date(),activityCursor=new Date();cursor.setDate(1);
 const $=id=>document.getElementById(id),iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'),today=()=>iso(new Date());
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -1082,7 +1148,7 @@ function subscribe(){
 }
 let activePortalModule='dashboard';
 const PORTAL_MODULES={
- dashboard:{title:'Dashboard',description:'Your school overview, today’s activities, profile, quick actions, and latest official memos.',ids:['portalDashboard','portalProfileCard','dashboardMemosCard','todayActivitiesCard']},
+ dashboard:{title:'Dashboard',description:'Your role-based school overview, today’s priorities, tasks, quick actions, profile, and latest memos.',ids:['portalDashboard','dashboardOverviewGrid','todayActivitiesCard','dashboardTasksCard','dashboardQuickActionsCard','portalProfileCard','dashboardMemosCard']},
  announcements:{title:'Announcements & Memos',description:'Read the latest school notices and official announcements.',ids:['schoolAnnouncementsCard']},
  leave:{title:'Leave Management',description:'Plot Wellness or Vacation Leave and review your leave history.',ids:['leaveManagementCard','myLeaveHistoryCard']},
  calendar:{title:'Leave Calendar',description:'View Wellness/Vacation Leave availability, blocked dates, and Admin date controls.',ids:['schoolCalendarCard','blockedDatesAdminCard']},
@@ -1311,6 +1377,74 @@ function printMasterTeacherReport(){
  rows.map(r=>{const mid=r.assignment.master_teacher_id;const o=mtObservations.filter(x=>x.master_teacher_id===mid&&x.teacher_staff_id===r.staff.id).length;const co=mtCoaching.filter(x=>x.master_teacher_id===mid&&x.teacher_staff_id===r.staff.id).length;const cp=mtCompliance.filter(x=>x.master_teacher_id===mid&&x.teacher_staff_id===r.staff.id);const done=cp.filter(x=>['submitted','completed'].includes(String(x.status).toLowerCase())).length;return '<tr><td>'+esc(mtNameById(mid))+'</td><td>'+esc(r.staff.staff_name)+'</td><td>'+o+'</td><td>'+co+'</td><td>'+(cp.length?Math.round(done/cp.length*100)+'%':'—')+'</td></tr>'}).join('')+'</table>';
  documentPrintWindow(title,body);
 }
+
+function renderDashboardTasks(){
+ const box=$('dashboardTasksList'),sub=$('dashboardTasksSubtitle');if(!box||!profile)return;
+ const role=profile.role,name=profile.teacher_name||'User',tasks=[];
+ const d=today();
+ if(role==='master_teacher'){
+   const mt=currentMasterTeacherRecord();
+   const arows=assignedTeacherRows(mt?.id||null);
+   const ids=new Set(arows.map(x=>x.staff.id));
+   const month=d.slice(0,7);
+   const observed=new Set(mtObservations.filter(x=>x.master_teacher_id===mt?.id&&String(x.observed_on||'').slice(0,7)===month).map(x=>x.teacher_staff_id));
+   arows.filter(x=>!observed.has(x.staff.id)).slice(0,4).forEach(x=>tasks.push({title:'Observation needed',meta:x.staff.staff_name,urgent:false,module:'monitoring'}));
+   mtObservations.filter(x=>x.master_teacher_id===mt?.id&&x.follow_up_date&&x.follow_up_date<=d&&x.status!=='closed').slice(0,3).forEach(x=>tasks.push({title:'Observation follow-up due',meta:staffNameById(x.teacher_staff_id)+' • '+x.follow_up_date,urgent:true,module:'monitoring'}));
+   mtCoaching.filter(x=>x.master_teacher_id===mt?.id&&x.follow_up_date&&x.follow_up_date<=d&&x.status!=='closed').slice(0,3).forEach(x=>tasks.push({title:'Coaching follow-up due',meta:staffNameById(x.teacher_staff_id)+' • '+x.follow_up_date,urgent:true,module:'monitoring'}));
+   mtCompliance.filter(x=>x.master_teacher_id===mt?.id&&String(x.status).toLowerCase()==='pending').slice(0,3).forEach(x=>tasks.push({title:'Pending compliance',meta:staffNameById(x.teacher_staff_id)+' • '+x.requirement,urgent:false,module:'monitoring'}));
+   if(sub)sub.textContent=(mt?.display_name||name)+' monitoring group';
+ }else{
+   assignments.filter(x=>String(x.reliever_teacher_name||'').toUpperCase()===String(name).toUpperCase()&&x.leave_date===d).slice(0,4).forEach(x=>tasks.push({title:'Reliever assignment today',meta:(x.absent_teacher_name||'Teacher')+' • '+(schedules.find(s=>s.id===x.schedule_id)?.period||''),urgent:false,module:'relievers'}));
+   const mine=leaves.filter(x=>x.user_id===user.id&&x.leave_date>=d).sort((a,b)=>a.leave_date.localeCompare(b.leave_date))[0];
+   if(mine)tasks.push({title:'Upcoming leave',meta:mine.leave_date+' • '+(mine.leave_type==='vacation'?'Vacation Leave':'Wellness Leave'),urgent:false,module:'leave'});
+   if(['admin','principal','administrative_officer'].includes(role)){
+     const onLeave=leaves.filter(x=>x.leave_date===d).length;
+     if(onLeave)tasks.push({title:onLeave+' teacher'+(onLeave>1?'s':'')+' on leave today',meta:'Check relief coverage',urgent:onLeave>0,module:'relievers'});
+     const unassigned=staff.filter(s=>s.active!==false&&s.staff_type==='teacher'&&!masterTeachers.some(mt=>mt.staff_id===s.id)&&!mtAssignments.some(a=>a.teacher_staff_id===s.id)).length;
+     if(unassigned)tasks.push({title:unassigned+' teacher'+(unassigned>1?'s':'')+' not assigned to a Master Teacher',meta:'Complete monitoring assignments',urgent:false,module:'monitoring'});
+   }
+   if(sub)sub.textContent=role==='teacher'?'Your personal school tasks and reminders.':'School operations requiring attention.';
+ }
+ if(!tasks.length){
+   box.innerHTML='<div class="dashboard-task-item"><span class="dashboard-task-dot ok"></span><div><div class="dashboard-task-title">You’re all caught up.</div><div class="dashboard-task-meta">No urgent task is waiting right now.</div></div></div>';
+   return;
+ }
+ box.innerHTML=tasks.slice(0,6).map(t=>'<div class="dashboard-task-item" data-module="'+esc(t.module||'dashboard')+'" style="cursor:pointer"><span class="dashboard-task-dot'+(t.urgent?' urgent':'')+'"></span><div><div class="dashboard-task-title">'+esc(t.title)+'</div><div class="dashboard-task-meta">'+esc(t.meta||'')+'</div></div></div>').join('');
+ box.querySelectorAll('[data-module]').forEach(el=>el.onclick=()=>showPortalModule(el.getAttribute('data-module')));
+}
+function renderDashboardQuickActions(){
+ const box=$('dashboardQuickActions');if(!box||!profile)return;
+ const role=profile.role;
+ let actions=[
+   ['leave','Plot Leave','Create or review your leave request'],
+   ['schedule','My Schedule','View your regular class schedule'],
+   ['activities','Activities','See school activities'],
+   ['exams','Exam Schedule','Check examination schedule'],
+   ['documents','Documents','Open printable school documents'],
+   ['announcements','Announcements','Read official memos']
+ ];
+ if(role==='master_teacher'){
+   actions=[
+     ['monitoring','Record Observation','Open assigned teachers and observation tools'],
+     ['monitoring','Coaching & Mentoring','Record coaching and action points'],
+     ['monitoring','Compliance','Check pending teacher requirements'],
+     ['schedule','Class Schedules','Review teaching schedules'],
+     ['activities','Activities','See school activities'],
+     ['documents','Documents','Open printable documents']
+   ];
+ }else if(['admin','principal','administrative_officer'].includes(role)){
+   actions=[
+     ['monitoring','Monitoring','Review Master Teacher groups'],
+     ['relievers','Relief Coverage','Check leave and reliever coverage'],
+     ['activities','Activities','Review school activities'],
+     ['faculty','Faculty & Staff','Manage personnel and accounts'],
+     ['reports','Reports','Open school-wide reports'],
+     ['announcements','Post / View Memos','Manage official announcements']
+   ].filter(x=>portalModuleAllowed(x[0]));
+ }
+ box.innerHTML=actions.map(a=>'<button type="button" data-module="'+a[0]+'"><div>'+esc(a[1])+'</div><div style="font-size:11px;color:#64748b;font-weight:600;margin-top:3px">'+esc(a[2])+'</div></button>').join('');
+ box.querySelectorAll('[data-module]').forEach(btn=>btn.onclick=()=>showPortalModule(btn.getAttribute('data-module')));
+}
 function renderPortalDashboard(){
  if(!profile||!user)return;
  document.body.classList.add('portal-logged-in');
@@ -1326,16 +1460,20 @@ function renderPortalDashboard(){
  const myRelief=assignments.filter(x=>String(x.reliever_teacher_name||'').toUpperCase()===String(name).toUpperCase()).length;
  const activeStaff=staff.filter(x=>x.active!==false).length;
  const isLeader=['admin','principal','administrative_officer'].includes(profile.role);
+ const isMasterTeacher=profile.role==='master_teacher';
  const m1=$('portalMetric1'),m2=$('portalMetric2'),m3=$('portalMetric3'),m4=$('portalMetric4');
- if(m1)m1.textContent=isLeader?activeStaff:Math.max(0,5-wellnessUsed);
- if($('portalMetric1Label'))$('portalMetric1Label').textContent=isLeader?'Active Staff':'Wellness Remaining';
- if($('portalMetric1Sub'))$('portalMetric1Sub').textContent=isLeader?'faculty and employees':'of 5 days';
+ if(m1)m1.textContent=isMasterTeacher?assignedTeacherRows(currentMasterTeacherRecord()?.id||null).length:(isLeader?activeStaff:Math.max(0,5-wellnessUsed));
+ if($('portalMetric1Label'))$('portalMetric1Label').textContent=isMasterTeacher?'Assigned Teachers':(isLeader?'Active Staff':'Wellness Remaining');
+ if($('portalMetric1Sub'))$('portalMetric1Sub').textContent=isMasterTeacher?'monitoring group':(isLeader?'faculty and employees':'of 5 days');
  if(m2)m2.textContent=onLeaveToday;
- if(m3)m3.textContent=isLeader?assignments.length:myRelief;
- if($('portalMetric3Sub'))$('portalMetric3Sub').textContent=isLeader?'school-wide saved assignments':'times assigned as reliever';
+ if(m3)m3.textContent=isMasterTeacher?mtObservations.filter(x=>x.master_teacher_id===currentMasterTeacherRecord()?.id&&String(x.observed_on||'').slice(0,7)===today().slice(0,7)).length:(isLeader?assignments.length:myRelief);
+ if($('portalMetric3Label'))$('portalMetric3Label').textContent=isMasterTeacher?'Observations This Month':'Relief Assignments';
+ if($('portalMetric3Sub'))$('portalMetric3Sub').textContent=isMasterTeacher?'saved monitoring records':(isLeader?'school-wide saved assignments':'times assigned as reliever');
  if(m4)m4.textContent=announcements.filter(x=>x.active!==false).length;
  const facultyAllowed=profile.role==='admin'||profile.role==='administrative_officer';
  document.querySelectorAll('.portal-faculty-nav').forEach(el=>el.style.display=facultyAllowed?'flex':'none');
+ renderDashboardTasks();
+ renderDashboardQuickActions();
  const monitoringAllowed=isLeader||profile.role==='master_teacher';
  document.querySelectorAll('.portal-monitoring-nav').forEach(el=>el.style.display=monitoringAllowed?'flex':'none');
  document.querySelectorAll('.portal-monitoring-mobile').forEach(el=>el.style.display=monitoringAllowed?'inline-block':'none');
