@@ -999,7 +999,7 @@ body.portal-logged-in .top{position:sticky;top:0;z-index:45;box-shadow:0 4px 20p
 <script src="https://cdn.jsdelivr.net/npm/jspdf-autotable@3.8.4/dist/jspdf.plugin.autotable.min.js"></script>
 <script src="online-config.js"></script>
 <script>
-const PORTAL_BUILD_ID='2026-12-03-1635';
+const PORTAL_BUILD_ID='2026-12-03-1655';
 const cfg=window.BNHS_ONLINE_CONFIG||{};let sb=null,user=null,profile=null,enteringUserId=null,profiles={},leaves=[],schedules=[],assignments=[],staff=[],activationStatus={},activationCodes={},slotOverrides={},announcements=[],schoolActivities=[],masterTeachers=[],mtAssignments=[],mtObservations=[],mtCoaching=[],mtCompliance=[],principalSummary={},blockedDates={},dtrRecords=[],dtrLoadedMonth='',pendingRelieverSelections={},cursor=new Date(),activityCursor=new Date();cursor.setDate(1);
 const $=id=>document.getElementById(id),iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'),today=()=>iso(new Date());
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -1376,8 +1376,8 @@ function renderDtr(){
        '<td><input type="time" data-field="pm_departure" value="'+esc(dtrTimeValue(r.pm_departure))+'"'+(isReason?' style="display:none"':'')+'></td>'+
        '<td><input type="number" min="0" max="23" data-field="undertime_hours" value="'+esc(r.undertime_hours??'')+'"'+(isReason?' style="display:none"':'')+'></td>'+
        '<td><input type="number" min="0" max="59" data-field="undertime_minutes" value="'+esc(r.undertime_minutes??'')+'"'+(isReason?' style="display:none"':'')+'></td>'+
-       '<td><select class="dtr-reason-select" data-field="reason_select"'+(!isReason?' style="display:none"':'')+'><option value="">Select reason</option>'+reasonOptions.map(x=>'<option value="'+esc(x)+'"'+((known?reason:'')===x?' selected':'')+'>'+esc(x)+'</option>').join('')+'</select>'+
-       '<input class="dtr-reason-other" data-field="reason_other" placeholder="Write reason" value="'+esc(!known?reason:'')+'"'+(!(isReason&&reason==='Other'||(isReason&&!known&&reason))?' style="display:none"':'')+'></td>'+
+       '<td><select class="dtr-reason-select" data-field="reason_select"'+(!isReason?' style="display:none"':'')+'><option value="">Select reason</option>'+reasonOptions.map(x=>'<option value="'+esc(x)+'"'+(((known?reason:(isReason?'Other':''))===x)?' selected':'')+'>'+esc(x)+'</option>').join('')+'</select>'+
+       '<input class="dtr-reason-other" data-field="reason_other" placeholder="Write reason" value="'+esc((isReason&&!known)?reason:'')+'"'+(!(isReason&&!known)?' style="display:none"':'')+'></td>'+
      '</tr>';
    }
  }
@@ -1391,7 +1391,7 @@ function renderDtr(){
      tr.classList.toggle('dtr-reason-row',isReason);
      tr.querySelectorAll('input[type="time"],input[type="number"]').forEach(el=>el.style.display=isReason?'none':'');
      reasonSel.style.display=isReason?'':'none';
-     const showOther=isReason&&(reasonSel.value==='Other'||(reasonSel.value===''&&other.value));
+     const showOther=isReason&&reasonSel.value==='Other';
      other.style.display=showOther?'':'none';
      if(isReason){
        tr.querySelectorAll('input[type="time"],input[type="number"]').forEach(el=>el.value='');
@@ -1470,7 +1470,7 @@ function dtrExactCopyHtml(monthLabel,days,byDay,isLeft){
    if(wk){
    rows+='<tr><td class="dayno">'+d+'</td><td class="timecell">'+wk+'</td><td class="timecell"></td><td class="timecell"></td><td class="timecell"></td><td class="utcell"></td><td class="utcell"></td></tr>';
  }else if(String(r.remarks||'').trim()){
-   rows+='<tr><td class="dayno">'+d+'</td><td colspan="6" class="timecell" style="font-weight:700;text-align:center">'+esc(String(r.remarks).trim())+'</td></tr>';
+   rows+='<tr><td class="dayno">'+d+'</td><td colspan="6" class="timecell dtr-printed-reason" style="font-weight:700;text-align:center">'+esc(String(r.remarks).trim())+'</td></tr>';
  }else{
    rows+='<tr>'+
      '<td class="dayno">'+d+'</td>'+
@@ -1533,6 +1533,7 @@ function dtrExactStyles(){
  '.dtr-exact-table thead tr:nth-child(2) th{height:6.8mm;font-size:5.8pt}'+
  '.dtr-exact-table th:first-child,.dtr-exact-table .dayno{width:7.5mm;font-weight:700}'+
  '.dtr-exact-table .utcell{width:12mm}'+
+ '.dtr-printed-reason{font-size:6pt!important;letter-spacing:.1px}'+
  '.dtr-total-row td{height:4.8mm}.dtr-total{text-align:left!important;padding-left:1.5mm!important;font-weight:400}'+
  '.dtr-cert{font-size:5.7pt;font-style:italic;line-height:1.25;margin-top:13mm;min-height:10mm}'+
  '.dtr-sign-line{border-bottom:.35mm solid #111;height:6mm;margin-top:1mm}'+
