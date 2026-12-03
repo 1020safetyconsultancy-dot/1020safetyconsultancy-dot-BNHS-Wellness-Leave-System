@@ -1002,7 +1002,7 @@ body.portal-logged-in .top{position:sticky;top:0;z-index:45;box-shadow:0 4px 20p
 <script src="https://cdn.jsdelivr.net/npm/jspdf-autotable@3.8.4/dist/jspdf.plugin.autotable.min.js"></script>
 <script src="online-config.js"></script>
 <script>
-const PORTAL_BUILD_ID='2026-12-03-1715';
+const PORTAL_BUILD_ID='2026-12-03-1730';
 const cfg=window.BNHS_ONLINE_CONFIG||{};let sb=null,user=null,profile=null,enteringUserId=null,profiles={},leaves=[],schedules=[],assignments=[],staff=[],activationStatus={},activationCodes={},slotOverrides={},announcements=[],schoolActivities=[],masterTeachers=[],mtAssignments=[],mtObservations=[],mtCoaching=[],mtCompliance=[],principalSummary={},blockedDates={},dtrRecords=[],dtrLoadedMonth='',pendingRelieverSelections={},cursor=new Date(),activityCursor=new Date();cursor.setDate(1);
 const $=id=>document.getElementById(id),iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'),today=()=>iso(new Date());
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -1045,9 +1045,6 @@ function setupCollapsibleAdminSections(){
      apply();
    };
    apply();
- });
- body.querySelectorAll('.dtr-save-day').forEach(btn=>{
-   btn.onclick=()=>saveDtrDay(Number(btn.dataset.saveDay),btn);
  });
 }
 
@@ -1413,6 +1410,9 @@ function renderDtr(){
    };
    apply();
  });
+ body.querySelectorAll('.dtr-save-day').forEach(btn=>{
+   btn.onclick=()=>saveDtrDay(Number(btn.dataset.saveDay),btn);
+ });
 }
 function collectDtrRows(){
  const month=$('dtrMonth').value||today().slice(0,7),rows=[];
@@ -1491,6 +1491,7 @@ async function saveDtrDay(day,btn){
    }
    if(res.error)throw res.error;
    $('dtrMsg').innerHTML='<div class="notice ok">Day '+day+' saved successfully.</div>';
+   if(btn){btn.textContent='Saved ✓';}
    dtrLoadedMonth='';await loadDtrMonth(true);
  }catch(e){
    $('dtrMsg').innerHTML='<div class="notice err">'+esc((e.dtrDay?'Day '+e.dtrDay+': ':'')+(e.message||'Unable to save this DTR day.'))+'</div>';
