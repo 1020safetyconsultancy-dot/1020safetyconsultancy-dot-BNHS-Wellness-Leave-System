@@ -999,7 +999,7 @@ body.portal-logged-in .top{position:sticky;top:0;z-index:45;box-shadow:0 4px 20p
 <script src="https://cdn.jsdelivr.net/npm/jspdf-autotable@3.8.4/dist/jspdf.plugin.autotable.min.js"></script>
 <script src="online-config.js"></script>
 <script>
-const PORTAL_BUILD_ID='2026-12-03-1545';
+const PORTAL_BUILD_ID='2026-12-03-1610';
 const cfg=window.BNHS_ONLINE_CONFIG||{};let sb=null,user=null,profile=null,enteringUserId=null,profiles={},leaves=[],schedules=[],assignments=[],staff=[],activationStatus={},activationCodes={},slotOverrides={},announcements=[],schoolActivities=[],masterTeachers=[],mtAssignments=[],mtObservations=[],mtCoaching=[],mtCompliance=[],principalSummary={},blockedDates={},dtrRecords=[],dtrLoadedMonth='',pendingRelieverSelections={},cursor=new Date(),activityCursor=new Date();cursor.setDate(1);
 const $=id=>document.getElementById(id),iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'),today=()=>iso(new Date());
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -1507,28 +1507,28 @@ function dtrExactStyles(){
  return '<style>'+
  '@page{size:A4 portrait;margin:7mm}'+
  '*{box-sizing:border-box}html,body{margin:0;padding:0;background:#fff;color:#111;font-family:Arial,Helvetica,sans-serif}'+
- '.dtr-exact-sheet{width:196mm;min-height:283mm;margin:0 auto;display:grid;grid-template-columns:1fr;grid-template-rows:1fr 1fr;gap:8mm;padding-top:1mm}'+
- '.dtr-exact-copy{position:relative;font-size:7.6pt;min-width:0;break-inside:avoid}'+
- '.dtr-formno{font-style:italic;font-size:7.7pt;margin-bottom:2mm}'+
- '.dtr-title{text-align:center;font-weight:700;font-size:14pt;line-height:1.1}'+
- '.dtr-orn{text-align:center;font-size:8pt;margin:0.5mm 0 8mm}'+
- '.dtr-name-line{height:7mm;border-bottom:.35mm solid #222;text-align:center;padding-top:3mm;font-size:8.5pt}'+
- '.dtr-name-label{text-align:center;font-size:7pt;margin-top:.4mm;margin-bottom:4mm}'+
- '.dtr-month-row{display:grid;grid-template-columns:31mm 1fr;align-items:end;font-size:7.8pt;margin-bottom:1.8mm}'+
+ '.dtr-exact-sheet{width:196mm;min-height:283mm;margin:0 auto;display:grid;grid-template-columns:1fr 1fr;gap:17mm;padding:5mm 0 0}'+
+ '.dtr-exact-copy{position:relative;font-size:7.1pt;min-width:0;break-inside:avoid}'+
+ '.dtr-formno{font-style:italic;font-size:7.1pt;margin-bottom:2.5mm}'+
+ '.dtr-title{text-align:center;font-weight:700;font-size:11.5pt;line-height:1.1}'+
+ '.dtr-orn{text-align:center;font-size:7pt;margin:0.6mm 0 7mm}'+
+ '.dtr-name-line{height:6mm;border-bottom:.3mm solid #222;text-align:center;padding-top:2.6mm;font-size:7.5pt}'+
+ '.dtr-name-label{text-align:center;font-size:6.3pt;margin-top:.4mm;margin-bottom:4.5mm}'+
+ '.dtr-month-row{display:grid;grid-template-columns:25mm 1fr;align-items:end;font-size:6.8pt;margin-bottom:1.5mm}'+
  '.dtr-month-value{border-bottom:.3mm solid #222;text-align:center;font-weight:700;padding-bottom:.5mm}'+
- '.dtr-hours-grid{display:grid;grid-template-columns:1fr 1.08fr;font-size:7.3pt;line-height:1.35;margin-bottom:2mm}'+
+ '.dtr-hours-grid{display:grid;grid-template-columns:1.12fr 1fr;font-size:6.3pt;line-height:1.25;margin-bottom:2.2mm}'+
  '.dtr-exact-table{width:100%;border-collapse:collapse;table-layout:fixed}'+
- '.dtr-exact-table th,.dtr-exact-table td{border:.28mm solid #222;text-align:center;padding:0;height:4.65mm;font-size:7pt;line-height:1.05}'+
- '.dtr-exact-table thead tr:first-child th{height:5.1mm;font-weight:700}'+
- '.dtr-exact-table thead tr:nth-child(2) th{height:7.2mm;font-size:6.5pt}'+
- '.dtr-exact-table th:first-child,.dtr-exact-table .dayno{width:9mm;font-weight:700}'+
+ '.dtr-exact-table th,.dtr-exact-table td{border:.25mm solid #222;text-align:center;padding:0;height:4.3mm;font-size:6.2pt;line-height:1.02}'+
+ '.dtr-exact-table thead tr:first-child th{height:4.8mm;font-weight:700}'+
+ '.dtr-exact-table thead tr:nth-child(2) th{height:6.8mm;font-size:5.8pt}'+
+ '.dtr-exact-table th:first-child,.dtr-exact-table .dayno{width:7.5mm;font-weight:700}'+
  '.dtr-exact-table .utcell{width:12mm}'+
  '.dtr-total-row td{height:4.8mm}.dtr-total{text-align:left!important;padding-left:1.5mm!important;font-weight:400}'+
- '.dtr-cert{font-size:6.3pt;font-style:italic;line-height:1.25;margin-top:15mm;min-height:11mm}'+
+ '.dtr-cert{font-size:5.7pt;font-style:italic;line-height:1.25;margin-top:13mm;min-height:10mm}'+
  '.dtr-sign-line{border-bottom:.35mm solid #111;height:6mm;margin-top:1mm}'+
- '.dtr-verified{font-size:6.5pt;font-style:italic;margin-top:5mm}'+
- '.dtr-principal{text-align:center;font-weight:700;font-size:8pt;border-bottom:.35mm solid #111;margin-top:8mm;padding-bottom:.4mm}'+
- '.dtr-incharge{text-align:center;font-size:6pt;font-style:italic;margin-top:.5mm}'+
+ '.dtr-verified{font-size:5.9pt;font-style:italic;margin-top:4.5mm}'+
+ '.dtr-principal{text-align:center;font-weight:700;font-size:7pt;border-bottom:.3mm solid #111;margin-top:7mm;padding-bottom:.4mm}'+
+ '.dtr-incharge{text-align:center;font-size:5.5pt;font-style:italic;margin-top:.5mm}'+
  '.no-print{margin:0 0 5mm;font-size:12px}'+
  '@media print{.no-print{display:none}.dtr-exact-sheet{margin:0}}'+
  '</style>';
