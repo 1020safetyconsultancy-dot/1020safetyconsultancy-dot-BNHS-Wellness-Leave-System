@@ -227,6 +227,34 @@ body.portal-logged-in .top{position:sticky;top:0;z-index:45;box-shadow:0 4px 20p
 @media(max-width:900px){.dashboard-grid{grid-template-columns:1fr}.portal-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}.dashboard-quick-actions{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:560px){.portal-hero h2{font-size:23px}.portal-metrics{grid-template-columns:1fr 1fr}.dashboard-quick-actions{grid-template-columns:1fr}.dashboard-task-item{padding:9px 0}}
 
+
+/* ===== Dashboard Contrast Fix ===== */
+.portal-hero{color:#fff!important}
+.portal-hero .portal-kicker,
+.portal-hero #portalRoleLine,
+.portal-hero .portal-year-wrap label{color:#f8fbff!important;opacity:1!important}
+.portal-metric{
+  background:#ffffff!important;
+  border:1px solid #d7e6f7!important;
+  box-shadow:0 6px 18px #0b3d7a18!important;
+}
+.portal-metric .label{color:#244766!important;opacity:1!important}
+.portal-metric .value{color:#0b4f91!important}
+.portal-metric .sub{color:#5f7287!important;opacity:1!important}
+.portal-quick{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}
+.portal-quick button{
+  background:#ffffff!important;
+  color:#0b4f91!important;
+  border:1px solid #c9dced!important;
+  box-shadow:0 4px 12px #0b3d7a14!important;
+}
+.portal-quick button:hover{background:#f7fbff!important;border-color:#8fb9e3!important}
+.portal-year-wrap select{
+  background:#fff!important;
+  color:#173b60!important;
+  border:1px solid #d7e6f7!important;
+}
+
 </style>
 </head>
 <body>
@@ -907,7 +935,7 @@ body.portal-logged-in .top{position:sticky;top:0;z-index:45;box-shadow:0 4px 20p
 <noscript><div style="max-width:760px;margin:20px auto;padding:16px;background:#fff1f2;border:1px solid #fecdd3;border-radius:12px;color:#9f1239;font-family:Arial">JavaScript is required to open the BNHS Wellness Leave Portal.</div></noscript>
 <script src="online-config.js"></script>
 <script>
-const PORTAL_BUILD_ID='2026-12-03-1305';
+const PORTAL_BUILD_ID='2026-12-03-1318';
 const cfg=window.BNHS_ONLINE_CONFIG||{};let sb=null,user=null,profile=null,enteringUserId=null,profiles={},leaves=[],schedules=[],assignments=[],staff=[],activationStatus={},activationCodes={},slotOverrides={},announcements=[],schoolActivities=[],masterTeachers=[],mtAssignments=[],mtObservations=[],mtCoaching=[],mtCompliance=[],principalSummary={},blockedDates={},pendingRelieverSelections={},cursor=new Date(),activityCursor=new Date();cursor.setDate(1);
 const $=id=>document.getElementById(id),iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'),today=()=>iso(new Date());
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
