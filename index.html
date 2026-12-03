@@ -185,6 +185,21 @@ body.portal-logged-in .top{position:sticky;top:0;z-index:45;box-shadow:0 4px 20p
 .exam-assignment{font-weight:700;color:#334155}
 @media(max-width:760px){.exam-day-grid{grid-template-columns:1fr}.exam-slot{grid-template-columns:96px 1fr}}
 
+
+/* ===== Master Teacher Monitoring ===== */
+.mt-metrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:14px 0}
+.mt-metric{border:1px solid #dbe7f3;border-radius:14px;padding:14px;background:#f8fbff}
+.mt-metric .n{font-size:25px;font-weight:900;color:#12355b}.mt-metric .l{font-size:11px;color:#64748b;font-weight:800;text-transform:uppercase;margin-top:3px}
+.mt-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.mt-panel{border:1px solid #dbe7f3;border-radius:14px;padding:14px;background:#fff}
+.mt-panel h4{margin:0 0 8px;color:#173b60}
+.mt-form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.mt-form .wide{grid-column:1/-1}
+.mt-form input,.mt-form select,.mt-form textarea{width:100%;padding:10px;border:1px solid #cbd5e1;border-radius:9px;font:inherit}
+.mt-group{border:1px solid #dbe7f3;border-radius:12px;padding:12px;margin:10px 0;background:#fbfdff}
+.mt-status-open{background:#fff7ed;color:#9a3412}.mt-status-done{background:#ecfdf5;color:#166534}
+@media(max-width:850px){.mt-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}.mt-grid,.mt-form{grid-template-columns:1fr}.mt-form .wide{grid-column:auto}}
+
 </style>
 </head>
 <body>
@@ -219,12 +234,13 @@ body.portal-logged-in .top{position:sticky;top:0;z-index:45;box-shadow:0 4px 20p
   <button class="portal-nav-btn" data-module="exams"><span class="portal-nav-icon">E</span>Exam Schedule</button>
   <div class="portal-nav-title portal-management-nav">Management</div>
   <button class="portal-nav-btn portal-role-management portal-faculty-nav" data-module="faculty"><span class="portal-nav-icon">F</span>Faculty & Staff</button>
+  <button class="portal-nav-btn portal-role-management portal-monitoring-nav" data-module="monitoring"><span class="portal-nav-icon">M</span>Master Teacher Monitoring</button>
   <button class="portal-nav-btn portal-role-management portal-reports-nav" data-module="reports"><span class="portal-nav-icon">R</span>Reports & Analytics</button>
   <button class="portal-nav-btn portal-role-admin" data-module="administration"><span class="portal-nav-icon">A</span>Administration</button>
 </div>
 <div class="portal-main-offset">
 <div class="portal-mobile-nav" id="portalMobileNav">
- <button data-module="dashboard">Dashboard</button><button data-module="leave">Leave</button><button data-module="calendar">Leave Calendar</button><button data-module="activities">Activities</button><button data-module="relievers">Relievers</button><button data-module="documents">Documents</button><button data-module="schedule">Schedule</button><button data-module="exams">Exams</button><button data-module="announcements">Announcements</button>
+ <button data-module="dashboard">Dashboard</button><button data-module="leave">Leave</button><button data-module="calendar">Leave Calendar</button><button data-module="activities">Activities</button><button data-module="relievers">Relievers</button><button data-module="documents">Documents</button><button data-module="schedule">Schedule</button><button data-module="exams">Exams</button><button class="portal-monitoring-mobile" data-module="monitoring">Monitoring</button><button data-module="announcements">Announcements</button>
 </div>
 <div class="portal-hero" id="portalDashboard">
   <div class="portal-hero-top">
@@ -374,6 +390,73 @@ body.portal-logged-in .top{position:sticky;top:0;z-index:45;box-shadow:0 4px 20p
   </div>
   <div id="examScheduleView"></div>
   <div class="notice" style="margin-top:14px"><b>Special note from the workbook:</b> SPA MAJOR (SEPTEMBER 2, 7:30 - 8:30) GIVE IT TO THEIR ADVISERS</div>
+</div>
+
+<div class="card" id="masterTeacherDashboardCard">
+  <div class="calendarHead">
+    <div><h2 style="margin:0">Master Teacher Monitoring Dashboard</h2><div class="muted" id="mtDashboardSubtitle">Assigned teacher monitoring, coaching, compliance, and follow-up.</div></div>
+    <button class="btn secondary" id="mtPrintReportBtn" type="button">Print Monthly Report</button>
+  </div>
+  <div class="mt-metrics">
+    <div class="mt-metric"><div class="n" id="mtAssignedCount">0</div><div class="l">Assigned Teachers</div></div>
+    <div class="mt-metric"><div class="n" id="mtObservedMonth">0</div><div class="l">Observed This Month</div></div>
+    <div class="mt-metric"><div class="n" id="mtFollowUps">0</div><div class="l">Pending Follow-ups</div></div>
+    <div class="mt-metric"><div class="n" id="mtComplianceRate">—</div><div class="l">Compliance</div></div>
+  </div>
+  <div id="mtAssignedTeachers"></div>
+  <div id="mtEntryTools" class="mt-grid" style="margin-top:14px">
+    <div class="mt-panel">
+      <h4>Class Observation</h4>
+      <div class="mt-form">
+        <div class="wide"><label>Teacher</label><select id="mtObsTeacher"></select></div>
+        <div><label>Date</label><input id="mtObsDate" type="date"></div>
+        <div><label>Subject / Grade</label><input id="mtObsSubject" placeholder="e.g. Mathematics 7"></div>
+        <div class="wide"><label>Strengths</label><textarea id="mtObsStrengths" rows="2"></textarea></div>
+        <div class="wide"><label>Areas for Improvement</label><textarea id="mtObsImprovements" rows="2"></textarea></div>
+        <div class="wide"><label>Recommendations</label><textarea id="mtObsRecommendations" rows="2"></textarea></div>
+        <div><label>Follow-up Date</label><input id="mtObsFollowup" type="date"></div>
+        <div style="display:flex;align-items:end"><button class="btn primary" id="mtSaveObservationBtn" type="button">Save Observation</button></div>
+      </div>
+    </div>
+    <div class="mt-panel">
+      <h4>Coaching & Mentoring</h4>
+      <div class="mt-form">
+        <div class="wide"><label>Teacher</label><select id="mtCoachTeacher"></select></div>
+        <div><label>Session Date</label><input id="mtCoachDate" type="date"></div>
+        <div><label>Follow-up Date</label><input id="mtCoachFollowup" type="date"></div>
+        <div class="wide"><label>Topic</label><input id="mtCoachTopic" placeholder="Coaching / mentoring topic"></div>
+        <div class="wide"><label>Agreed Action Points</label><textarea id="mtCoachActions" rows="3"></textarea></div>
+        <div class="wide"><button class="btn primary" id="mtSaveCoachingBtn" type="button">Save Coaching Record</button></div>
+      </div>
+    </div>
+    <div class="mt-panel">
+      <h4>Compliance Tracker</h4>
+      <div class="mt-form">
+        <div class="wide"><label>Teacher</label><select id="mtComplianceTeacher"></select></div>
+        <div class="wide"><label>Requirement</label><input id="mtRequirement" placeholder="DLL/DLP, grades, reports, forms, etc."></div>
+        <div><label>Due Date</label><input id="mtComplianceDue" type="date"></div>
+        <div><label>Status</label><select id="mtComplianceStatus"><option value="pending">Pending</option><option value="submitted">Submitted</option><option value="completed">Completed</option></select></div>
+        <div class="wide"><label>Notes</label><textarea id="mtComplianceNotes" rows="2"></textarea></div>
+        <div class="wide"><button class="btn primary" id="mtSaveComplianceBtn" type="button">Save Compliance</button></div>
+      </div>
+    </div>
+    <div class="mt-panel">
+      <h4>Recent Monitoring Records</h4>
+      <div id="mtRecentRecords"></div>
+    </div>
+  </div>
+  <div id="mtActionMsg"></div>
+</div>
+
+<div class="card" id="masterTeacherAssignmentCard">
+  <div class="calendarHead"><div><h3 style="margin:0">Monitoring Master Teacher Assignments</h3><div class="muted">Principal/Admin: divide teachers among MARCO, CAROL, and NENITA. One teacher can have only one monitoring Master Teacher.</div></div></div>
+  <div class="plotbar" style="margin-top:12px">
+    <div class="field"><label>Master Teacher</label><select id="mtAssignMaster" style="padding:10px;border:1px solid #cbd5e1;border-radius:9px"></select></div>
+    <div class="field" style="min-width:260px"><label>Teacher</label><select id="mtAssignTeacher" style="padding:10px;border:1px solid #cbd5e1;border-radius:9px"></select></div>
+    <button class="btn primary" id="mtAssignBtn" type="button">Assign Teacher</button>
+  </div>
+  <div id="mtAssignmentMsg"></div>
+  <div id="mtAssignmentGroups" style="margin-top:12px"></div>
 </div>
 <div class="card" id="relieverManagementCard">
   <div class="calendarHead">
@@ -758,8 +841,8 @@ body.portal-logged-in .top{position:sticky;top:0;z-index:45;box-shadow:0 4px 20p
 <noscript><div style="max-width:760px;margin:20px auto;padding:16px;background:#fff1f2;border:1px solid #fecdd3;border-radius:12px;color:#9f1239;font-family:Arial">JavaScript is required to open the BNHS Wellness Leave Portal.</div></noscript>
 <script src="online-config.js"></script>
 <script>
-const PORTAL_BUILD_ID='2026-12-03-1045';
-const cfg=window.BNHS_ONLINE_CONFIG||{};let sb=null,user=null,profile=null,enteringUserId=null,profiles={},leaves=[],schedules=[],assignments=[],staff=[],activationStatus={},activationCodes={},slotOverrides={},announcements=[],schoolActivities=[],principalSummary={},blockedDates={},pendingRelieverSelections={},cursor=new Date(),activityCursor=new Date();cursor.setDate(1);
+const PORTAL_BUILD_ID='2026-12-03-1115';
+const cfg=window.BNHS_ONLINE_CONFIG||{};let sb=null,user=null,profile=null,enteringUserId=null,profiles={},leaves=[],schedules=[],assignments=[],staff=[],activationStatus={},activationCodes={},slotOverrides={},announcements=[],schoolActivities=[],masterTeachers=[],mtAssignments=[],mtObservations=[],mtCoaching=[],mtCompliance=[],principalSummary={},blockedDates={},pendingRelieverSelections={},cursor=new Date(),activityCursor=new Date();cursor.setDate(1);
 const $=id=>document.getElementById(id),iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'),today=()=>iso(new Date());
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 function setupCollapsibleAdminSections(){
@@ -919,7 +1002,7 @@ async function enter(u){
  if($('app'))$('app').style.display='block';
  try{setupCollapsibleAdminSections()}catch(e){console.error('Collapsible setup error',e)}
  if($('teacherName'))$('teacherName').textContent=p.teacher_name;
- if($('accountPosition'))$('accountPosition').textContent=p.role==='principal'?'SCHOOL PRINCIPAL':p.role==='administrative_officer'?'ADMINISTRATIVE OFFICER':p.role==='admin'?'SYSTEM ADMINISTRATOR':'';
+ if($('accountPosition'))$('accountPosition').textContent=p.role==='principal'?'SCHOOL PRINCIPAL':p.role==='administrative_officer'?'ADMINISTRATIVE OFFICER':p.role==='admin'?'SYSTEM ADMINISTRATOR':p.role==='master_teacher'?'MONITORING MASTER TEACHER':'';
  if($('accountEmail'))$('accountEmail').textContent=u.email||'';
  if($('leaveDate'))$('leaveDate').value=today();
  if($('activityStartDate'))$('activityStartDate').value=today();
@@ -956,6 +1039,11 @@ async function refresh(){
   {data:so,error:soe},
   {data:an,error:ane},
   {data:act,error:acte},
+  {data:mts,error:mtse},
+  {data:mta,error:mtae},
+  {data:mto,error:mtoe},
+  {data:mtc,error:mtce},
+  {data:mtco,error:mtcoe},
   {data:pd,error:pde},
   {data:bd,error:be}
  ]=await Promise.all([
@@ -968,12 +1056,17 @@ async function refresh(){
   sb.from('wellness_portal_slot_overrides').select('slot_date,total_slots,updated_at'),
   sb.from('wellness_portal_announcements').select('id,message,posted_by_name,active,created_at,attachment_path,attachment_name,attachment_type,attachments').order('created_at',{ascending:false}),
   sb.from('wellness_portal_school_activities').select('id,start_date,end_date,time_text,activity,persons_involved,remarks,category,active,created_at').order('start_date'),
+  sb.from('wellness_portal_master_teachers').select('id,staff_id,user_id,display_name,active,created_at').eq('active',true).order('display_name'),
+  sb.from('wellness_portal_master_teacher_assignments').select('id,master_teacher_id,teacher_staff_id,assigned_at').order('assigned_at'),
+  sb.from('wellness_portal_master_teacher_observations').select('id,master_teacher_id,teacher_staff_id,observed_on,subject_grade,strengths,improvements,recommendations,follow_up_date,status,created_at').order('observed_on',{ascending:false}),
+  sb.from('wellness_portal_master_teacher_coaching').select('id,master_teacher_id,teacher_staff_id,session_date,topic,action_points,follow_up_date,status,created_at').order('session_date',{ascending:false}),
+  sb.from('wellness_portal_master_teacher_compliance').select('id,master_teacher_id,teacher_staff_id,requirement,due_date,status,notes,checked_at').order('checked_at',{ascending:false}),
   (profile.role==='principal'||profile.role==='admin')?sb.rpc('principal_dashboard_summary'):Promise.resolve({data:{},error:null}),
   sb.from('wellness_portal_blocked_dates').select('blocked_date,reason')
  ]);
- const err=pe||le||se||ae||ste||aste||soe||ane||acte||pde||be;
+ const err=pe||le||se||ae||ste||aste||soe||ane||acte||mtse||mtae||mtoe||mtce||mtcoe||pde||be;
  if(err){setMsg('Unable to load online Wellness Leave data. '+esc(err.message),'err');return}
- profiles=Object.fromEntries((ps||[]).map(x=>[x.user_id,x]));leaves=ls||[];schedules=ss||[];assignments=as||[];staff=st||[];activationStatus=Object.fromEntries((ast||[]).map(x=>[x.staff_name,x]));slotOverrides=Object.fromEntries((so||[]).map(x=>[x.slot_date,Number(x.total_slots)||2]));announcements=an||[];schoolActivities=act||[];principalSummary=pd||{};blockedDates=Object.fromEntries((bd||[]).map(x=>[x.blocked_date,x.reason]));render()
+ profiles=Object.fromEntries((ps||[]).map(x=>[x.user_id,x]));leaves=ls||[];schedules=ss||[];assignments=as||[];staff=st||[];activationStatus=Object.fromEntries((ast||[]).map(x=>[x.staff_name,x]));slotOverrides=Object.fromEntries((so||[]).map(x=>[x.slot_date,Number(x.total_slots)||2]));announcements=an||[];schoolActivities=act||[];masterTeachers=mts||[];mtAssignments=mta||[];mtObservations=mto||[];mtCoaching=mtc||[];mtCompliance=mtco||[];principalSummary=pd||{};blockedDates=Object.fromEntries((bd||[]).map(x=>[x.blocked_date,x.reason]));render()
 }
 function subscribe(){
  sb.channel('bnhs-wellness-live')
@@ -981,6 +1074,10 @@ function subscribe(){
   .on('postgres_changes',{event:'*',schema:'public',table:'wellness_portal_reliever_assignments'},()=>refresh())
   .on('postgres_changes',{event:'*',schema:'public',table:'wellness_portal_announcements'},()=>refresh())
   .on('postgres_changes',{event:'*',schema:'public',table:'wellness_portal_school_activities'},()=>refresh())
+  .on('postgres_changes',{event:'*',schema:'public',table:'wellness_portal_master_teacher_assignments'},()=>refresh())
+  .on('postgres_changes',{event:'*',schema:'public',table:'wellness_portal_master_teacher_observations'},()=>refresh())
+  .on('postgres_changes',{event:'*',schema:'public',table:'wellness_portal_master_teacher_coaching'},()=>refresh())
+  .on('postgres_changes',{event:'*',schema:'public',table:'wellness_portal_master_teacher_compliance'},()=>refresh())
   .subscribe()
 }
 let activePortalModule='dashboard';
@@ -994,6 +1091,7 @@ const PORTAL_MODULES={
  documents:{title:'Document Center',description:'Download and print school documents generated from your existing portal records.',ids:['documentCenterCard']},
  schedule:{title:'Class Schedules',description:'View your regular class schedule. Authorized staff can also maintain school schedules.',ids:['myScheduleCard','scheduleAdminCard']},
  exams:{title:'Exam Schedule',description:'View the separate First Day and Second Day exam schedule by section.',ids:['examScheduleCard']},
+ monitoring:{title:'Master Teacher Monitoring',description:'Assigned-teacher observation, coaching, compliance tracking, follow-up, and consolidated monitoring.',ids:['masterTeacherDashboardCard','masterTeacherAssignmentCard']},
  faculty:{title:'Faculty & Staff',description:'Manage the school personnel directory, account activation, and staff records.',ids:['staffAdminCard']},
  reports:{title:'Reports & Analytics',description:'School-wide leave, staffing, coverage, and relieving-hour reports.',ids:['principalDashboardCard','adminOfficerDashboardCard']},
  administration:{title:'Administration & Settings',description:'Manage leave slots, blocked dates, administrative controls, and system housekeeping.',ids:['slotAdminCard','blockedDatesAdminCard','adminResetCard','adminCollapseControls']}
@@ -1003,6 +1101,7 @@ const ALL_PORTAL_MODULE_IDS=[...new Set(Object.values(PORTAL_MODULES).flatMap(x=
 function portalModuleAllowed(module){
  if(!profile)return false;
  if(['dashboard','announcements','leave','calendar','activities','relievers','documents','schedule','exams'].includes(module))return true;
+ if(module==='monitoring')return ['master_teacher','admin','principal','administrative_officer'].includes(profile.role);
  if(module==='faculty')return profile.role==='admin'||profile.role==='administrative_officer';
  if(module==='reports')return ['admin','principal','administrative_officer'].includes(profile.role);
  if(module==='administration')return profile.role==='admin';
@@ -1086,12 +1185,138 @@ function renderExamSchedule(){
  const dayHtml=(title,rows)=>'<div class="exam-day-card"><h4>'+title+'</h4>'+(rows.length?rows.map(x=>'<div class="exam-slot"><div class="exam-time">'+esc(x[0])+'</div><div class="exam-assignment">'+esc(x[1])+'</div></div>').join(''):'<div class="notice">No exam entry listed for '+esc(section)+' on this day.</div>')+'</div>';
  view.innerHTML='<div style="margin-bottom:10px"><span class="badge">'+esc(section)+'</span></div><div class="exam-day-grid">'+dayHtml('FIRST DAY',day1)+dayHtml('SECOND DAY',day2)+'</div>';
 }
+
+function currentMasterTeacherRecord(){
+ return masterTeachers.find(x=>x.user_id===user?.id)||null;
+}
+function staffNameById(id){return (staff.find(x=>x.id===Number(id))||{}).staff_name||'Unknown Teacher'}
+function mtNameById(id){return (masterTeachers.find(x=>x.id===Number(id))||{}).display_name||'Master Teacher'}
+function monitoringLeader(){return ['admin','principal','administrative_officer'].includes(profile?.role)}
+function assignedTeacherRows(masterId){
+ return mtAssignments.filter(x=>!masterId||x.master_teacher_id===Number(masterId)).map(x=>({assignment:x,staff:staff.find(s=>s.id===x.teacher_staff_id)})).filter(x=>x.staff&&x.staff.active!==false);
+}
+function renderMasterTeacherMonitoring(){
+ const dash=$('masterTeacherDashboardCard'),assignCard=$('masterTeacherAssignmentCard');if(!dash)return;
+ const mine=currentMasterTeacherRecord(),leader=monitoringLeader();
+ if(assignCard)assignCard.style.display=leader?'block':'none';
+ const tools=$('mtEntryTools');if(tools)tools.style.display=profile?.role==='master_teacher'?'grid':'none';
+ const printBtn=$('mtPrintReportBtn');if(printBtn)printBtn.style.display=(profile?.role==='master_teacher'||leader)?'inline-block':'none';
+
+ const scopeId=mine?.id||null;
+ const arows=assignedTeacherRows(scopeId);
+ const teacherIds=new Set(arows.map(x=>x.staff.id));
+ const obs=(scopeId?mtObservations.filter(x=>x.master_teacher_id===scopeId):mtObservations);
+ const coach=(scopeId?mtCoaching.filter(x=>x.master_teacher_id===scopeId):mtCoaching);
+ const comp=(scopeId?mtCompliance.filter(x=>x.master_teacher_id===scopeId):mtCompliance);
+ const ym=today().slice(0,7);
+ const observedThisMonth=new Set(obs.filter(x=>String(x.observed_on||'').slice(0,7)===ym).map(x=>x.teacher_staff_id)).size;
+ const followUps=obs.filter(x=>x.follow_up_date&&x.follow_up_date>=today()&&x.status!=='closed').length+coach.filter(x=>x.follow_up_date&&x.follow_up_date>=today()&&x.status!=='closed').length;
+ const completed=comp.filter(x=>['submitted','completed'].includes(String(x.status).toLowerCase())).length;
+ if($('mtAssignedCount'))$('mtAssignedCount').textContent=teacherIds.size;
+ if($('mtObservedMonth'))$('mtObservedMonth').textContent=observedThisMonth;
+ if($('mtFollowUps'))$('mtFollowUps').textContent=followUps;
+ if($('mtComplianceRate'))$('mtComplianceRate').textContent=comp.length?Math.round(completed/comp.length*100)+'%':'—';
+ if($('mtDashboardSubtitle'))$('mtDashboardSubtitle').textContent=mine?'Monitoring group of '+mine.display_name+'.':'Consolidated view for all three Monitoring Master Teachers.';
+
+ const box=$('mtAssignedTeachers');
+ if(box){
+   if(!arows.length)box.innerHTML='<div class="notice">No teachers have been assigned'+(mine?' to '+esc(mine.display_name):' yet')+'. Use the assignment panel to divide teachers among MARCO, CAROL, and NENITA.</div>';
+   else box.innerHTML='<table><tr><th>Teacher</th><th>Last Observation</th><th>Last Coaching</th><th>Compliance</th><th>Status</th></tr>'+arows.map(r=>{
+     const o=obs.filter(x=>x.teacher_staff_id===r.staff.id).sort((a,b)=>String(b.observed_on).localeCompare(String(a.observed_on)))[0];
+     const cc=coach.filter(x=>x.teacher_staff_id===r.staff.id).sort((a,b)=>String(b.session_date).localeCompare(String(a.session_date)))[0];
+     const cr=comp.filter(x=>x.teacher_staff_id===r.staff.id);
+     const done=cr.filter(x=>['submitted','completed'].includes(String(x.status).toLowerCase())).length;
+     const pct=cr.length?Math.round(done/cr.length*100)+'%':'—';
+     const pending=(o?.follow_up_date&&o.follow_up_date>=today())||(cc?.follow_up_date&&cc.follow_up_date>=today());
+     return '<tr><td><b>'+esc(r.staff.staff_name)+'</b></td><td>'+(o?esc(o.observed_on):'—')+'</td><td>'+(cc?esc(cc.session_date):'—')+'</td><td>'+pct+'</td><td><span class="badge '+(pending?'mt-status-open':'mt-status-done')+'">'+(pending?'FOLLOW-UP':'OK')+'</span></td></tr>';
+   }).join('')+'</table>';
+ }
+
+ const options=arows.map(r=>'<option value="'+r.staff.id+'">'+esc(r.staff.staff_name)+'</option>').join('');
+ ['mtObsTeacher','mtCoachTeacher','mtComplianceTeacher'].forEach(id=>{const el=$(id);if(el){const old=el.value;el.innerHTML=options||'<option value="">No assigned teachers</option>';if([...el.options].some(o=>o.value===old))el.value=old;}});
+ if($('mtObsDate')&&!$('mtObsDate').value)$('mtObsDate').value=today();
+ if($('mtCoachDate')&&!$('mtCoachDate').value)$('mtCoachDate').value=today();
+
+ const recent=$('mtRecentRecords');
+ if(recent){
+   const records=[
+     ...obs.slice(0,8).map(x=>({date:x.observed_on,type:'Observation',teacher:staffNameById(x.teacher_staff_id),detail:x.subject_grade||x.recommendations||''})),
+     ...coach.slice(0,8).map(x=>({date:x.session_date,type:'Coaching',teacher:staffNameById(x.teacher_staff_id),detail:x.topic||''})),
+     ...comp.slice(0,8).map(x=>({date:String(x.checked_at||'').slice(0,10),type:'Compliance',teacher:staffNameById(x.teacher_staff_id),detail:x.requirement+' — '+x.status}))
+   ].sort((a,b)=>String(b.date).localeCompare(String(a.date))).slice(0,10);
+   recent.innerHTML=records.length?records.map(x=>'<div class="mt-group"><b>'+esc(x.teacher)+'</b> <span class="badge">'+esc(x.type)+'</span><div class="muted">'+esc(x.date||'')+'</div><div>'+esc(x.detail||'')+'</div></div>').join(''):'<div class="muted">No monitoring records yet.</div>';
+ }
+
+ if(leader)renderMasterTeacherAssignments();
+}
+function renderMasterTeacherAssignments(){
+ const mtSel=$('mtAssignMaster'),teacherSel=$('mtAssignTeacher'),groups=$('mtAssignmentGroups');if(!mtSel||!teacherSel||!groups)return;
+ const oldM=mtSel.value,oldT=teacherSel.value;
+ mtSel.innerHTML=masterTeachers.map(x=>'<option value="'+x.id+'">'+esc(x.display_name)+(x.user_id?'':' — account not linked')+'</option>').join('');
+ if([...mtSel.options].some(o=>o.value===oldM))mtSel.value=oldM;
+ const mtStaffIds=new Set(masterTeachers.map(x=>x.staff_id));
+ const candidates=staff.filter(x=>x.active!==false&&x.staff_type==='teacher'&&!mtStaffIds.has(x.id)).sort((a,b)=>a.staff_name.localeCompare(b.staff_name));
+ teacherSel.innerHTML='<option value="">Select teacher</option>'+candidates.map(x=>'<option value="'+x.id+'">'+esc(x.staff_name)+'</option>').join('');
+ if([...teacherSel.options].some(o=>o.value===oldT))teacherSel.value=oldT;
+ groups.innerHTML=masterTeachers.map(mt=>{
+   const rows=assignedTeacherRows(mt.id);
+   return '<div class="mt-group"><div class="calendarHead"><div><b>'+esc(mt.display_name)+'</b> <span class="badge">'+rows.length+' assigned</span></div>'+(mt.user_id?'':'<span class="badge mt-status-open">ACCOUNT NOT LINKED</span>')+'</div>'+(rows.length?'<table><tr><th>Teacher</th><th>Action</th></tr>'+rows.map(r=>'<tr><td>'+esc(r.staff.staff_name)+'</td><td><button class="btn danger" onclick="unassignMasterTeacher('+r.assignment.id+')">Remove</button></td></tr>').join('')+'</table>':'<div class="muted" style="margin-top:8px">No teachers assigned.</div>')+'</div>';
+ }).join('');
+}
+async function assignTeacherToMaster(){
+ if(!monitoringLeader())return;
+ const masterId=Number($('mtAssignMaster')?.value),teacherId=Number($('mtAssignTeacher')?.value);
+ if(!masterId||!teacherId){$('mtAssignmentMsg').innerHTML='<div class="notice err">Select a Master Teacher and a teacher.</div>';return}
+ const existing=mtAssignments.find(x=>x.teacher_staff_id===teacherId);
+ if(existing){
+   const d=await sb.from('wellness_portal_master_teacher_assignments').delete().eq('id',existing.id);
+   if(d.error){$('mtAssignmentMsg').innerHTML='<div class="notice err">'+esc(d.error.message)+'</div>';return}
+ }
+ const r=await sb.from('wellness_portal_master_teacher_assignments').insert({master_teacher_id:masterId,teacher_staff_id:teacherId});
+ if(r.error)$('mtAssignmentMsg').innerHTML='<div class="notice err">'+esc(r.error.message)+'</div>';
+ else{$('mtAssignmentMsg').innerHTML='<div class="notice ok">Teacher assigned to '+esc(mtNameById(masterId))+'.</div>';await refresh();}
+}
+async function unassignMasterTeacher(id){
+ if(!monitoringLeader())return;
+ const r=await sb.from('wellness_portal_master_teacher_assignments').delete().eq('id',Number(id));
+ if(r.error)$('mtAssignmentMsg').innerHTML='<div class="notice err">'+esc(r.error.message)+'</div>';else await refresh();
+}
+window.unassignMasterTeacher=unassignMasterTeacher;
+async function saveMtObservation(){
+ const mt=currentMasterTeacherRecord();if(!mt)return;
+ const teacherId=Number($('mtObsTeacher')?.value);if(!teacherId){$('mtActionMsg').innerHTML='<div class="notice err">Assign a teacher first.</div>';return}
+ const row={master_teacher_id:mt.id,teacher_staff_id:teacherId,observed_on:$('mtObsDate').value||today(),subject_grade:$('mtObsSubject').value.trim(),strengths:$('mtObsStrengths').value.trim(),improvements:$('mtObsImprovements').value.trim(),recommendations:$('mtObsRecommendations').value.trim(),follow_up_date:$('mtObsFollowup').value||null,status:$('mtObsFollowup').value?'follow_up':'completed'};
+ const r=await sb.from('wellness_portal_master_teacher_observations').insert(row);
+ if(r.error)$('mtActionMsg').innerHTML='<div class="notice err">'+esc(r.error.message)+'</div>';else{$('mtActionMsg').innerHTML='<div class="notice ok">Observation saved.</div>';['mtObsSubject','mtObsStrengths','mtObsImprovements','mtObsRecommendations','mtObsFollowup'].forEach(id=>$(id).value='');await refresh();}
+}
+async function saveMtCoaching(){
+ const mt=currentMasterTeacherRecord();if(!mt)return;
+ const teacherId=Number($('mtCoachTeacher')?.value),topic=$('mtCoachTopic').value.trim();if(!teacherId||!topic){$('mtActionMsg').innerHTML='<div class="notice err">Teacher and coaching topic are required.</div>';return}
+ const row={master_teacher_id:mt.id,teacher_staff_id:teacherId,session_date:$('mtCoachDate').value||today(),topic,action_points:$('mtCoachActions').value.trim(),follow_up_date:$('mtCoachFollowup').value||null,status:$('mtCoachFollowup').value?'open':'completed'};
+ const r=await sb.from('wellness_portal_master_teacher_coaching').insert(row);
+ if(r.error)$('mtActionMsg').innerHTML='<div class="notice err">'+esc(r.error.message)+'</div>';else{$('mtActionMsg').innerHTML='<div class="notice ok">Coaching record saved.</div>';['mtCoachTopic','mtCoachActions','mtCoachFollowup'].forEach(id=>$(id).value='');await refresh();}
+}
+async function saveMtCompliance(){
+ const mt=currentMasterTeacherRecord();if(!mt)return;
+ const teacherId=Number($('mtComplianceTeacher')?.value),req=$('mtRequirement').value.trim();if(!teacherId||!req){$('mtActionMsg').innerHTML='<div class="notice err">Teacher and requirement are required.</div>';return}
+ const row={master_teacher_id:mt.id,teacher_staff_id:teacherId,requirement:req,due_date:$('mtComplianceDue').value||null,status:$('mtComplianceStatus').value,notes:$('mtComplianceNotes').value.trim()};
+ const r=await sb.from('wellness_portal_master_teacher_compliance').insert(row);
+ if(r.error)$('mtActionMsg').innerHTML='<div class="notice err">'+esc(r.error.message)+'</div>';else{$('mtActionMsg').innerHTML='<div class="notice ok">Compliance record saved.</div>';['mtRequirement','mtComplianceDue','mtComplianceNotes'].forEach(id=>$(id).value='');await refresh();}
+}
+function printMasterTeacherReport(){
+ const mt=currentMasterTeacherRecord(),scopeId=mt?.id||null,rows=assignedTeacherRows(scopeId);
+ const title=mt?'Master Teacher Monthly Monitoring Report — '+mt.display_name:'Consolidated Master Teacher Monitoring Report';
+ const body='<p><b>Reporting Month:</b> '+new Date().toLocaleDateString('en-US',{month:'long',year:'numeric'})+'</p>'+
+ '<table><tr><th>Master Teacher</th><th>Teacher</th><th>Observations</th><th>Coaching</th><th>Compliance</th></tr>'+
+ rows.map(r=>{const mid=r.assignment.master_teacher_id;const o=mtObservations.filter(x=>x.master_teacher_id===mid&&x.teacher_staff_id===r.staff.id).length;const co=mtCoaching.filter(x=>x.master_teacher_id===mid&&x.teacher_staff_id===r.staff.id).length;const cp=mtCompliance.filter(x=>x.master_teacher_id===mid&&x.teacher_staff_id===r.staff.id);const done=cp.filter(x=>['submitted','completed'].includes(String(x.status).toLowerCase())).length;return '<tr><td>'+esc(mtNameById(mid))+'</td><td>'+esc(r.staff.staff_name)+'</td><td>'+o+'</td><td>'+co+'</td><td>'+(cp.length?Math.round(done/cp.length*100)+'%':'—')+'</td></tr>'}).join('')+'</table>';
+ documentPrintWindow(title,body);
+}
 function renderPortalDashboard(){
  if(!profile||!user)return;
  document.body.classList.add('portal-logged-in');
  setupPortalNavigation();
  const name=profile.teacher_name||'User';
- const roleLabel=profile.role==='principal'?'SCHOOL PRINCIPAL':profile.role==='administrative_officer'?'ADMINISTRATIVE OFFICER':profile.role==='admin'?'SYSTEM ADMINISTRATOR':'TEACHER';
+ const roleLabel=profile.role==='principal'?'SCHOOL PRINCIPAL':profile.role==='administrative_officer'?'ADMINISTRATIVE OFFICER':profile.role==='admin'?'SYSTEM ADMINISTRATOR':profile.role==='master_teacher'?'MONITORING MASTER TEACHER':'TEACHER';
  const hour=new Date().getHours(),greet=hour<12?'Good morning':hour<18?'Good afternoon':'Good evening';
  if($('portalGreeting'))$('portalGreeting').textContent=greet+', '+name.split(' ')[0]+'.';
  if($('portalRoleLine'))$('portalRoleLine').textContent=roleLabel+' • School Year 2026–2027';
@@ -1111,10 +1336,13 @@ function renderPortalDashboard(){
  if(m4)m4.textContent=announcements.filter(x=>x.active!==false).length;
  const facultyAllowed=profile.role==='admin'||profile.role==='administrative_officer';
  document.querySelectorAll('.portal-faculty-nav').forEach(el=>el.style.display=facultyAllowed?'flex':'none');
+ const monitoringAllowed=isLeader||profile.role==='master_teacher';
+ document.querySelectorAll('.portal-monitoring-nav').forEach(el=>el.style.display=monitoringAllowed?'flex':'none');
+ document.querySelectorAll('.portal-monitoring-mobile').forEach(el=>el.style.display=monitoringAllowed?'inline-block':'none');
  document.querySelectorAll('.portal-reports-nav').forEach(el=>el.style.display=isLeader?'flex':'none');
  document.querySelectorAll('.portal-role-admin').forEach(el=>el.style.display=profile.role==='admin'?'flex':'none');
  const mg=document.querySelector('.portal-management-nav');
- if(mg)mg.style.display=isLeader?'block':'none';
+ if(mg)mg.style.display=(isLeader||profile.role==='master_teacher')?'block':'none';
  let saved='dashboard';try{saved=sessionStorage.getItem('bnhs_portal_module')||'dashboard'}catch(e){}
  showPortalModule(portalModuleAllowed(saved)?saved:'dashboard',{keepScroll:true});
 }
@@ -1382,7 +1610,7 @@ function render(){
  $('usedBadge').textContent=wellnessMine.length+'/5 Wellness days used';
  $('remainBadge').textContent=Math.max(0,5-wellnessMine.length)+' Wellness remaining';
  renderLeaveDateSelector(mine);
- renderCalendar();renderActivitiesCalendar();renderTodayActivities();renderExamSchedule();renderRelievers();renderMyDaySchedule();renderSchoolAnnouncements();renderDashboardMemos();renderDocumentCenter();if(profile.role==='admin'){renderStaffAdmin();renderAdminScheduleList();renderSlotManager();renderBlockedDatesAdmin();}if(profile.role==='principal'||profile.role==='admin'){renderPrincipalDashboard();}if(profile.role==='administrative_officer'||profile.role==='admin'){renderAdminOfficerDashboard();}
+ renderCalendar();renderActivitiesCalendar();renderTodayActivities();renderExamSchedule();renderMasterTeacherMonitoring();renderRelievers();renderMyDaySchedule();renderSchoolAnnouncements();renderDashboardMemos();renderDocumentCenter();if(profile.role==='admin'){renderStaffAdmin();renderAdminScheduleList();renderSlotManager();renderBlockedDatesAdmin();}if(profile.role==='principal'||profile.role==='admin'){renderPrincipalDashboard();}if(profile.role==='administrative_officer'||profile.role==='admin'){renderAdminOfficerDashboard();}
  $('myLeaves').innerHTML=mine.length?'<table><tr><th>Date</th><th>Leave Type</th><th>Day</th><th>Action</th></tr>'+mine.map(x=>'<tr><td><b>'+esc(x.leave_date)+'</b></td><td><span class="badge">'+(x.leave_type==='vacation'?'VACATION LEAVE':'WELLNESS LEAVE')+'</span></td><td>'+new Date(x.leave_date+'T12:00:00').toLocaleDateString('en-US',{weekday:'long'})+'</td><td>'+(x.leave_type==='wellness'?'<button class="btn primary" data-download-relieving="'+x.leave_date+'" type="button">Download Relieving Document</button><span class="downloadStatus" style="margin-left:8px;font-size:12px"></span> ':'')+'<button class="btn danger" onclick="removeLeave('+x.id+')">Remove</button></td></tr>').join('')+'</table>':'<p class="muted">You have not plotted any leave yet.</p>';
  renderPortalDashboard();
  bindRelievingDownloadButtons();
@@ -2378,6 +2606,11 @@ $('logoutBtn').onclick=async()=>{
   $('loginMsg').innerHTML='<div class="notice ok">You have been signed out.</div>';
   if(btn){btn.disabled=false;btn.textContent='Sign Out'}
 };
+$('mtAssignBtn').onclick=assignTeacherToMaster;
+$('mtSaveObservationBtn').onclick=saveMtObservation;
+$('mtSaveCoachingBtn').onclick=saveMtCoaching;
+$('mtSaveComplianceBtn').onclick=saveMtCompliance;
+$('mtPrintReportBtn').onclick=printMasterTeacherReport;
 $('examSectionSelect').onchange=renderExamSchedule;
 $('activitiesPrevBtn').onclick=()=>{activityCursor=new Date(activityCursor.getFullYear(),activityCursor.getMonth()-1,1);renderActivitiesCalendar()};
 $('activitiesNextBtn').onclick=()=>{activityCursor=new Date(activityCursor.getFullYear(),activityCursor.getMonth()+1,1);renderActivitiesCalendar()};
