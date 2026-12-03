@@ -302,6 +302,11 @@ body.portal-logged-in .top{position:sticky;top:0;z-index:45;box-shadow:0 4px 20p
 #dtrCard .dtr-table .dtr-reason-other{margin-top:3px}
 @media(max-width:560px){#dtrCard .dtr-table{min-width:520px}}
 
+#supplyRequestsCard input,#supplyRequestsCard select,#supplyRequestsCard textarea{box-sizing:border-box;width:100%;max-width:100%;padding:8px;border:1px solid #cbd5e1;border-radius:8px;font:inherit}
+#supplyRequestsCard #supplyFilter{width:auto}
+#supplyRequestsCard th,#supplyRequestsCard td{padding:8px;border-bottom:1px solid #dbe5ef;text-align:left;vertical-align:top;font-size:13px;overflow-wrap:anywhere}
+#supplyRequestsCard th{background:#edf3f9;color:#17375e}
+#supplyRequestsCard td textarea{min-width:105px}
 </style>
 </head>
 <body>
@@ -332,6 +337,7 @@ body.portal-logged-in .top{position:sticky;top:0;z-index:45;box-shadow:0 4px 20p
   <button class="portal-nav-btn" data-module="exams"><span class="portal-nav-icon">E</span>Exam Schedule</button>
   <button class="portal-nav-btn" data-module="schedule"><span class="portal-nav-icon">S</span>Class Schedule</button>
   <button class="portal-nav-btn" data-module="documents"><span class="portal-nav-icon">D</span>Document Center</button>
+  <button class="portal-nav-btn" data-module="supplies"><span class="portal-nav-icon">S</span>Supply Requests</button>
   <button class="portal-nav-btn" data-module="dtr"><span class="portal-nav-icon">T</span>Daily Time Record</button>
   <div class="portal-nav-title">Leave & Relief</div>
   <button class="portal-nav-btn" data-module="leave"><span class="portal-nav-icon">L</span>Leave Management</button>
@@ -345,7 +351,7 @@ body.portal-logged-in .top{position:sticky;top:0;z-index:45;box-shadow:0 4px 20p
 </div>
 <div class="portal-main-offset">
 <div class="portal-mobile-nav" id="portalMobileNav">
- <button data-module="dashboard">Dashboard</button><button data-module="leave">Leave</button><button data-module="calendar">Leave Calendar</button><button data-module="activities">Activities</button><button data-module="relievers">Relievers</button><button data-module="documents">Documents</button><button data-module="dtr">DTR</button><button data-module="schedule">Schedule</button><button data-module="exams">Exams</button><button class="portal-monitoring-mobile" data-module="monitoring">Monitoring</button><button data-module="announcements">Announcements</button>
+ <button data-module="dashboard">Dashboard</button><button data-module="leave">Leave</button><button data-module="calendar">Leave Calendar</button><button data-module="activities">Activities</button><button data-module="relievers">Relievers</button><button data-module="documents">Documents</button><button data-module="supplies">Supplies</button><button data-module="dtr">DTR</button><button data-module="schedule">Schedule</button><button data-module="exams">Exams</button><button class="portal-monitoring-mobile" data-module="monitoring">Monitoring</button><button data-module="announcements">Announcements</button>
 </div>
 <div class="portal-hero" id="portalDashboard">
   <div class="portal-hero-top">
@@ -520,6 +526,24 @@ body.portal-logged-in .top{position:sticky;top:0;z-index:45;box-shadow:0 4px 20p
   <div id="adminCalendarActionMsg" style="margin-top:8px"></div>
 </div></div>
 
+<div class="card" id="supplyRequestsCard">
+ <h2>Supply Requests to the Administrative Officer</h2>
+ <p class="muted">Request school supplies and track approval and release. Submit one item per request.</p>
+ <form id="supplyRequestForm" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:12px;align-items:end">
+ <div class="field"><label for="supplyItem">Item</label><select id="supplyItem" required><option value="">Select item</option><option>A4 Bond Paper</option><option>Short Bond Paper</option><option>Long Bond Paper</option><option>Printer Ink</option><option>Printer Toner</option><option>Ballpen</option><option>Whiteboard Marker</option><option>Folder</option><option>Envelope</option><option>Other</option></select></div>
+ <div class="field"><label for="supplyDetails">Specification / other item</label><input id="supplyDetails" maxlength="100" placeholder="Brand, color, size or item"></div>
+ <div class="field"><label for="supplyQty">Quantity</label><input id="supplyQty" type="number" min="1" max="10000" value="1" required></div>
+ <div class="field"><label for="supplyUnit">Unit</label><select id="supplyUnit"><option>ream</option><option>bottle</option><option>cartridge</option><option>piece</option><option>box</option><option>pack</option><option>set</option><option>roll</option><option>other</option></select></div>
+ <div class="field"><label for="supplyNeeded">Date needed (optional)</label><input id="supplyNeeded" type="date"></div>
+ <div class="field" style="grid-column:1/-1"><label for="supplyPurpose">Purpose</label><textarea id="supplyPurpose" maxlength="500" rows="2" required placeholder="e.g. Printing Grade 7 learning materials"></textarea></div>
+ <div><button class="btn primary" type="submit" id="supplySubmit">Submit Request</button></div>
+ </form>
+ <div id="supplyMsg" role="status"></div>
+ <hr style="border:0;border-top:1px solid #dbe5ef;margin:20px 0">
+ <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap"><h3 id="supplyListTitle">My Requests</h3><div><select id="supplyFilter" aria-label="Filter request status"><option value="">All statuses</option><option>Pending</option><option>Approved</option><option>For Pickup</option><option>Released</option><option>Declined</option></select> <button class="btn secondary" id="supplyRefresh" type="button">Refresh</button></div></div>
+ <div id="supplySummary" style="display:flex;gap:8px;flex-wrap:wrap;margin:10px 0"></div>
+ <div style="overflow-x:auto"><table style="width:100%;border-collapse:collapse"><thead><tr><th>Requested by / Date</th><th>Item / Quantity</th><th>Purpose / Needed by</th><th>Status</th><th>AO remarks</th><th id="supplyActionHead">Action</th></tr></thead><tbody id="supplyRows"></tbody></table></div>
+ </div>
 <div class="card" id="dtrCard">
   <div class="calendarHead">
     <div>
@@ -1273,6 +1297,7 @@ const PORTAL_MODULES={
  activities:{title:'School Activities Calendar',description:'View the official monthly schedule of school activities separately from leave records.',ids:['activitiesCalendarCard']},
  relievers:{title:'Reliever Management',description:'Assign relieving teachers for affected classes and monitor coverage.',ids:['relieverManagementCard']},
  documents:{title:'Document Center',description:'Download and print school documents generated from your existing portal records.',ids:['documentCenterCard']},
+ supplies:{title:'Supply Requests',description:'Request office and classroom supplies from the Administrative Officer and track their release.',ids:['supplyRequestsCard']},
  dtr:{title:'Daily Time Record',description:'Encode and print your monthly Civil Service Form No. 48 Daily Time Record.',ids:['dtrCard']},
  schedule:{title:'Class Schedules',description:'View your regular class schedule. Authorized staff can also maintain school schedules.',ids:['myScheduleCard','scheduleAdminCard']},
  exams:{title:'Exam Schedule',description:'View the separate First Day and Second Day exam schedule by section.',ids:['examScheduleCard']},
@@ -1285,7 +1310,7 @@ const ALL_PORTAL_MODULE_IDS=[...new Set(Object.values(PORTAL_MODULES).flatMap(x=
 
 function portalModuleAllowed(module){
  if(!profile)return false;
- if(['dashboard','announcements','leave','calendar','activities','relievers','documents','dtr','schedule','exams'].includes(module))return true;
+ if(['dashboard','announcements','leave','calendar','activities','relievers','documents','dtr','schedule','exams','supplies'].includes(module))return true;
  if(module==='monitoring')return ['master_teacher','admin','principal','administrative_officer'].includes(profile.role);
  if(module==='faculty')return profile.role==='admin'||profile.role==='administrative_officer';
  if(module==='reports')return ['admin','principal','administrative_officer'].includes(profile.role);
@@ -1295,6 +1320,7 @@ function portalModuleAllowed(module){
 function showPortalModule(module,opts={}){
  if(!PORTAL_MODULES[module]||!portalModuleAllowed(module))module='dashboard';
  activePortalModule=module;
+ if(module==='supplies')loadSupplyRequests();
  try{sessionStorage.setItem('bnhs_portal_module',module)}catch(e){}
  const cfg=PORTAL_MODULES[module];
  ALL_PORTAL_MODULE_IDS.forEach(id=>{
@@ -1319,6 +1345,54 @@ function showPortalModule(module,opts={}){
    if(target)setTimeout(()=>target.scrollIntoView({behavior:'smooth',block:'start'}),20);
  }
 }
+
+let supplyRowsCache=[], supplyLoadSequence=0;
+const supplyStatuses=['Pending','Approved','For Pickup','Released','Declined'];
+function supplyManager(){return ['administrative_officer','admin'].includes(profile?.role)}
+function supplyMessage(message,error=false){$('supplyMsg').textContent=message;$('supplyMsg').className=message?(error?'notice err':'notice ok'):''}
+async function loadSupplyRequests(){
+ if(!user||!profile)return;
+ const seq=++supplyLoadSequence, uid=user.id;
+ supplyRowsCache=[];renderSupplyRequests();$('supplyRows').textContent='Loading requests…';
+ try{
+  const {data,error}=await sb.from('wellness_portal_supply_requests').select('*').order('created_at',{ascending:false});
+  if(seq!==supplyLoadSequence||user?.id!==uid)return;
+  if(error)throw error;
+  supplyRowsCache=data||[];renderSupplyRequests();
+ }catch(e){if(seq===supplyLoadSequence&&user?.id===uid){$('supplyRows').textContent='Unable to load requests.';supplyMessage(e.message,true)}}
+}
+function renderSupplyRequests(){
+ const manage=supplyManager(),status=$('supplyFilter').value;
+ $('supplyListTitle').textContent=manage?'AO Request Inbox':'My Requests';
+ $('supplyActionHead').style.display=manage?'':'none';
+ $('supplySummary').innerHTML=supplyStatuses.map(s=>'<span style="border:1px solid #dbe5ef;border-radius:8px;padding:6px 10px;font-size:12px">'+esc(s)+': <b>'+supplyRowsCache.filter(r=>r.status===s).length+'</b></span>').join('');
+ const visible=supplyRowsCache.filter(r=>!status||r.status===status);
+ $('supplyRows').innerHTML=visible.map(r=>{
+  const who=profiles[r.user_id]?.teacher_name||(r.user_id===user?.id?profile.teacher_name:'Staff member');
+  const date=new Date(r.created_at).toLocaleDateString('en-PH',{timeZone:'Asia/Manila'});
+  return '<tr><td>'+esc(who)+'<br><small>'+esc(date)+'</small></td><td><b>'+esc(r.item)+'</b><br>'+esc(r.quantity+' '+r.unit)+'</td><td>'+esc(r.purpose)+'<br><small>'+esc(r.needed_on?'Needed: '+r.needed_on:'')+'</small></td><td>'+(manage?'<select data-supply-status aria-label="Request status">'+supplyStatuses.map(s=>'<option'+(s===r.status?' selected':'')+'>'+esc(s)+'</option>').join('')+'</select>':esc(r.status))+'</td><td>'+(manage?'<textarea data-supply-note maxlength="500" rows="2" aria-label="AO remarks">'+esc(r.ao_note||'')+'</textarea>':esc(r.ao_note||'—'))+'</td>'+(manage?'<td><button type="button" class="btn primary" data-supply-save="'+esc(r.id)+'">Save</button></td>':'')+'</tr>';
+ }).join('')||'<tr><td colspan="'+(manage?6:5)+'">No requests found.</td></tr>';
+ $('supplyRows').querySelectorAll('[data-supply-save]').forEach(btn=>btn.onclick=async()=>{
+  if(!supplyManager())return;
+  const tr=btn.closest('tr'),status=tr.querySelector('[data-supply-status]').value,ao_note=tr.querySelector('[data-supply-note]').value.trim();
+  btn.disabled=true;
+  try{const {data,error}=await sb.from('wellness_portal_supply_requests').update({status,ao_note}).eq('id',btn.dataset.supplySave).select('id').single();if(error)throw error;supplyMessage('Request updated.');await loadSupplyRequests()}catch(e){supplyMessage(e.message,true)}finally{btn.disabled=false}
+ });
+}
+$('supplyRefresh').onclick=()=>loadSupplyRequests();
+$('supplyFilter').onchange=renderSupplyRequests;
+$('supplyItem').onchange=()=>{const v=$('supplyItem').value;$('supplyUnit').value=v.includes('Paper')?'ream':v==='Printer Ink'?'bottle':v==='Printer Toner'?'cartridge':'piece';$('supplyDetails').required=v==='Other'};
+$('supplyRequestForm').onsubmit=async e=>{
+ e.preventDefault();if(!user||!profile)return;
+ const item=$('supplyItem').value,details=$('supplyDetails').value.trim(),purpose=$('supplyPurpose').value.trim();
+ if(!item||!purpose||(item==='Other'&&!details)){supplyMessage('Please enter the item and purpose.',true);return}
+ const btn=$('supplySubmit');btn.disabled=true;
+ try{
+ const {error}=await sb.from('wellness_portal_supply_requests').insert({item:item==='Other'?details:item+(details?' - '+details:''),quantity:Number($('supplyQty').value),unit:$('supplyUnit').value,purpose,needed_on:$('supplyNeeded').value||null});
+ if(error)throw error;e.target.reset();$('supplyDetails').required=false;supplyMessage('Request submitted to the AO.');await loadSupplyRequests();
+ }catch(e){supplyMessage(e.message,true)}finally{btn.disabled=false}
+};
+
 function setupPortalNavigation(){
  document.querySelectorAll('[data-module]').forEach(btn=>{
   if(btn.dataset.portalBound==='1')return;
