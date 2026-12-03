@@ -289,6 +289,19 @@ body.portal-logged-in .top{position:sticky;top:0;z-index:45;box-shadow:0 4px 20p
   font:inherit;background:#fff;text-align:center;font-variant-numeric:tabular-nums;
 }
 
+/* Compact full-width DTR: keep all ten columns visible. */
+#dtrCard{min-width:0;max-width:100%;box-sizing:border-box}
+#dtrCard .dtr-table-wrap{width:100%;max-width:100%;box-sizing:border-box;overflow-x:auto}
+#dtrCard .dtr-table{width:100%;min-width:0;table-layout:fixed}
+#dtrCard .dtr-table th,#dtrCard .dtr-table td{padding:4px 3px;font-size:clamp(10px,0.9vw,12px);overflow-wrap:anywhere;box-sizing:border-box}
+#dtrCard .dtr-table td:first-child{width:auto}
+#dtrCard .dtr-table input,#dtrCard .dtr-table select{width:100%;min-width:0;max-width:100%;box-sizing:border-box;font:inherit;padding:5px 2px;border-radius:5px}
+#dtrCard .dtr-table input[type="number"]{appearance:textfield;-moz-appearance:textfield;text-align:center}
+#dtrCard .dtr-table input[type="number"]::-webkit-inner-spin-button,#dtrCard .dtr-table input[type="number"]::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
+#dtrCard .dtr-table .dtr-save-day{width:100%;min-width:0;max-width:100%;padding:5px 2px!important;font:inherit;white-space:normal!important;box-sizing:border-box}
+#dtrCard .dtr-table .dtr-reason-other{margin-top:3px}
+@media(max-width:560px){#dtrCard .dtr-table{min-width:520px}}
+
 </style>
 </head>
 <body>
@@ -534,6 +547,7 @@ body.portal-logged-in .top{position:sticky;top:0;z-index:45;box-shadow:0 4px 20p
   </div>
   <div class="dtr-table-wrap">
     <table class="dtr-table">
+      <colgroup><col style="width:4%"><col style="width:15%"><col span="4" style="width:10%"><col span="2" style="width:7%"><col style="width:19%"><col style="width:8%"></colgroup>
       <thead>
         <tr><th rowspan="2">Day</th><th rowspan="2">Entry</th><th colspan="2">A.M.</th><th colspan="2">P.M.</th><th colspan="2">Undertime</th><th rowspan="2">Reason</th><th rowspan="2">Save</th></tr>
         <tr><th>Arrival</th><th>Departure</th><th>Arrival</th><th>Departure</th><th>Hours</th><th>Minutes</th></tr>
