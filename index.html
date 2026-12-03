@@ -513,7 +513,13 @@ body.portal-logged-in .top{position:sticky;top:0;z-index:45;box-shadow:0 4px 20p
     </div>
     <button class="btn primary" id="saveDtrBtn" type="button">Save Monthly DTR</button>
   </div>
-  <div class="notice" style="margin:8px 0"><b>Name:</b> <span id="dtrEmployeeName">—</span><br><span class="muted">Official hours for arrival and departure may be written on the printed form if required by the school.</span></div>
+  <div class="notice" style="margin:8px 0">
+    <div class="field" style="margin:0 0 8px;max-width:420px">
+      <label>Name on DTR</label>
+      <input id="dtrDisplayName" type="text" style="padding:10px;border:1px solid #cbd5e1;border-radius:9px" placeholder="Enter name exactly as it should appear on the DTR">
+    </div>
+    <span class="muted">This changes only the name printed on the DTR. It does not change the portal account or password.</span>
+  </div>
   <div class="dtr-table-wrap">
     <table class="dtr-table">
       <thead>
@@ -993,7 +999,7 @@ body.portal-logged-in .top{position:sticky;top:0;z-index:45;box-shadow:0 4px 20p
 <script src="https://cdn.jsdelivr.net/npm/jspdf-autotable@3.8.4/dist/jspdf.plugin.autotable.min.js"></script>
 <script src="online-config.js"></script>
 <script>
-const PORTAL_BUILD_ID='2026-12-03-1520';
+const PORTAL_BUILD_ID='2026-12-03-1545';
 const cfg=window.BNHS_ONLINE_CONFIG||{};let sb=null,user=null,profile=null,enteringUserId=null,profiles={},leaves=[],schedules=[],assignments=[],staff=[],activationStatus={},activationCodes={},slotOverrides={},announcements=[],schoolActivities=[],masterTeachers=[],mtAssignments=[],mtObservations=[],mtCoaching=[],mtCompliance=[],principalSummary={},blockedDates={},dtrRecords=[],dtrLoadedMonth='',pendingRelieverSelections={},cursor=new Date(),activityCursor=new Date();cursor.setDate(1);
 const $=id=>document.getElementById(id),iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'),today=()=>iso(new Date());
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -1349,7 +1355,7 @@ async function loadDtrMonth(force=false){
 function renderDtr(){
  const body=$('dtrRows');if(!body||!profile)return;
  const month=$('dtrMonth')?.value||today().slice(0,7);
- if($('dtrEmployeeName'))$('dtrEmployeeName').textContent=profile.teacher_name||'';
+ if($('dtrDisplayName')&&!$('dtrDisplayName').value)$('dtrDisplayName').value=profile.teacher_name||'';
  const days=dtrDaysInMonth(month);
  const byDay=Object.fromEntries((dtrRecords||[]).map(x=>[x.day_no,x]));
  let html='';
@@ -1474,7 +1480,7 @@ function dtrExactCopyHtml(monthLabel,days,byDay,isLeft){
    '<div class="dtr-formno">Civil Service Form No. 48</div>'+
    '<div class="dtr-title">DAILY TIME RECORD</div>'+
    '<div class="dtr-orn">-----o0o-----</div>'+
-   '<div class="dtr-name-line">'+esc(profile.teacher_name||'')+'</div>'+
+   '<div class="dtr-name-line">'+esc(($('dtrDisplayName')?.value||profile.teacher_name||'').trim())+'</div>'+
    '<div class="dtr-name-label">(Name)</div>'+
    '<div class="dtr-month-row"><span>For the month of</span><span class="dtr-month-value">'+esc(monthLabel.toUpperCase())+'</span></div>'+
    '<div class="dtr-hours-grid">'+
@@ -1499,10 +1505,10 @@ function dtrExactCopyHtml(monthLabel,days,byDay,isLeft){
 }
 function dtrExactStyles(){
  return '<style>'+
- '@page{size:A4 landscape;margin:7mm}'+
+ '@page{size:A4 portrait;margin:7mm}'+
  '*{box-sizing:border-box}html,body{margin:0;padding:0;background:#fff;color:#111;font-family:Arial,Helvetica,sans-serif}'+
- '.dtr-exact-sheet{width:283mm;min-height:196mm;margin:0 auto;display:grid;grid-template-columns:1fr 1fr;gap:13mm;padding-top:1mm}'+
- '.dtr-exact-copy{position:relative;font-size:8.1pt;min-width:0}'+
+ '.dtr-exact-sheet{width:196mm;min-height:283mm;margin:0 auto;display:grid;grid-template-columns:1fr;grid-template-rows:1fr 1fr;gap:8mm;padding-top:1mm}'+
+ '.dtr-exact-copy{position:relative;font-size:7.6pt;min-width:0;break-inside:avoid}'+
  '.dtr-formno{font-style:italic;font-size:7.7pt;margin-bottom:2mm}'+
  '.dtr-title{text-align:center;font-weight:700;font-size:14pt;line-height:1.1}'+
  '.dtr-orn{text-align:center;font-size:8pt;margin:0.5mm 0 8mm}'+
@@ -1549,16 +1555,16 @@ async function downloadDtrPdf(){
    const monthLabel=dt.toLocaleDateString('en-US',{month:'long',year:'numeric'});
 
    const host=document.createElement('div');
-   host.style.cssText='position:fixed;left:-20000px;top:0;width:1123px;background:#fff;z-index:-1';
+   host.style.cssText='position:fixed;left:-20000px;top:0;width:794px;background:#fff;z-index:-1';
    host.innerHTML=dtrExactStyles()+dtrExactSheetHtml(monthLabel,currentRows);
    document.body.appendChild(host);
    const sheet=host.querySelector('.dtr-exact-sheet');
    const canvas=await html2canvas(sheet,{scale:2,backgroundColor:'#ffffff',useCORS:true,logging:false});
    const img=canvas.toDataURL('image/png');
    const {jsPDF}=window.jspdf;
-   const doc=new jsPDF({orientation:'landscape',unit:'mm',format:'a4'});
-   doc.addImage(img,'PNG',7,7,283,196,undefined,'FAST');
-   const safeName=String(profile.teacher_name||'Employee').replace(/[^A-Za-z0-9_-]+/g,'_');
+   const doc=new jsPDF({orientation:'portrait',unit:'mm',format:'a4'});
+   doc.addImage(img,'PNG',7,7,196,283,undefined,'FAST');
+   const safeName=String(($('dtrDisplayName')?.value||profile.teacher_name||'Employee').trim()).replace(/[^A-Za-z0-9_-]+/g,'_');
    doc.save('DTR_'+safeName+'_'+month+'.pdf');
    host.remove();
    $('dtrMsg').innerHTML='<div class="notice ok"><b>DTR saved and downloaded.</b> The PDF uses the same unchanged Civil Service Form No. 48 template as Print Preview.</div>';
@@ -1578,7 +1584,7 @@ async function printDtr(){
  if(!saved)return;
  const w=window.open('','_blank');
  if(!w){$('dtrMsg').innerHTML='<div class="notice err">Please allow pop-ups to print the DTR.</div>';return}
- w.document.write('<!doctype html><html><head><meta charset="utf-8"><title>DTR - '+esc(profile.teacher_name||'')+'</title>'+dtrExactStyles()+'</head><body><button class="no-print" onclick="window.print()">Print</button>'+dtrExactSheetHtml(monthLabel,currentRows)+'</body></html>');
+ w.document.write('<!doctype html><html><head><meta charset="utf-8"><title>DTR - '+esc(($('dtrDisplayName')?.value||profile.teacher_name||'').trim())+'</title>'+dtrExactStyles()+'</head><body><button class="no-print" onclick="window.print()">Print</button>'+dtrExactSheetHtml(monthLabel,currentRows)+'</body></html>');
  w.document.close();
  $('dtrMsg').innerHTML='<div class="notice ok"><b>DTR saved.</b> Print Preview uses the exact same template and the values currently encoded on-screen.</div>';
 }
