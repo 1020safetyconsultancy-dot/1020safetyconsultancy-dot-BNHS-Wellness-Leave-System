@@ -238,6 +238,16 @@ body.portal-logged-in .top{position:sticky;top:0;z-index:45;box-shadow:0 4px 20p
   </div>
   <div id="dashboardMemos" class="dashboard-memo-list"></div>
 </div>
+<div class="card" id="todayActivitiesCard" style="border-left:5px solid #0f8b8d!important;background:linear-gradient(145deg,#f7ffff,#ffffff)">
+  <div class="calendarHead">
+    <div>
+      <h3 style="margin:0">Today’s Activities / Things To Do</h3>
+      <div class="muted" id="todayActivitiesDate">Based on the official School Activities Calendar.</div>
+    </div>
+    <button class="btn secondary" type="button" data-module="activities">View Activities Calendar</button>
+  </div>
+  <div id="todayActivitiesList" style="margin-top:12px"></div>
+</div>
 <div id="adminCollapseControls" class="card" style="display:none;padding:10px 14px">
   <div style="display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap">
     <button class="btn secondary" id="collapseAllAdminBtn">Hide All Sections</button>
@@ -708,7 +718,7 @@ body.portal-logged-in .top{position:sticky;top:0;z-index:45;box-shadow:0 4px 20p
 <noscript><div style="max-width:760px;margin:20px auto;padding:16px;background:#fff1f2;border:1px solid #fecdd3;border-radius:12px;color:#9f1239;font-family:Arial">JavaScript is required to open the BNHS Wellness Leave Portal.</div></noscript>
 <script src="online-config.js"></script>
 <script>
-const PORTAL_BUILD_ID='2026-12-03-0935';
+const PORTAL_BUILD_ID='2026-12-03-0945';
 const cfg=window.BNHS_ONLINE_CONFIG||{};let sb=null,user=null,profile=null,enteringUserId=null,profiles={},leaves=[],schedules=[],assignments=[],staff=[],activationStatus={},activationCodes={},slotOverrides={},announcements=[],schoolActivities=[],principalSummary={},blockedDates={},pendingRelieverSelections={},cursor=new Date(),activityCursor=new Date();cursor.setDate(1);
 const $=id=>document.getElementById(id),iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'),today=()=>iso(new Date());
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -935,7 +945,7 @@ function subscribe(){
 }
 let activePortalModule='dashboard';
 const PORTAL_MODULES={
- dashboard:{title:'Dashboard',description:'Your school overview, profile, quick actions, and latest official memos.',ids:['portalDashboard','portalProfileCard','dashboardMemosCard']},
+ dashboard:{title:'Dashboard',description:'Your school overview, today’s activities, profile, quick actions, and latest official memos.',ids:['portalDashboard','portalProfileCard','dashboardMemosCard','todayActivitiesCard']},
  announcements:{title:'Announcements & Memos',description:'Read the latest school notices and official announcements.',ids:['schoolAnnouncementsCard']},
  leave:{title:'Leave Management',description:'Plot Wellness or Vacation Leave and review your leave history.',ids:['leaveManagementCard','myLeaveHistoryCard']},
  calendar:{title:'Leave Calendar',description:'View Wellness/Vacation Leave availability, blocked dates, and Admin date controls.',ids:['schoolCalendarCard','blockedDatesAdminCard']},
@@ -999,6 +1009,26 @@ function setupPortalNavigation(){
   });
  });
 }
+function renderTodayActivities(){
+ const box=$('todayActivitiesList'),dateEl=$('todayActivitiesDate');if(!box)return;
+ const d=today();
+ const dt=new Date(d+'T12:00:00');
+ if(dateEl)dateEl.textContent=dt.toLocaleDateString('en-US',{weekday:'long',month:'long',day:'numeric',year:'numeric'})+' • Based on the official School Activities Calendar.';
+ const rows=(schoolActivities||[])
+   .filter(a=>a.active!==false&&a.start_date<=d&&a.end_date>=d)
+   .sort((a,b)=>String(a.time_text||'').localeCompare(String(b.time_text||''))||String(a.activity||'').localeCompare(String(b.activity||'')));
+ if(!rows.length){
+   box.innerHTML='<div class="notice ok"><b>No scheduled school activity for today.</b><br><span class="muted">Check the Activities Calendar for upcoming schedules.</span></div>';
+   return;
+ }
+ box.innerHTML=rows.map(a=>{
+   const time=a.time_text?'<span class="badge">'+esc(a.time_text)+'</span> ':'';
+   const people=a.persons_involved?'<div class="activity-list-meta"><b>Persons involved:</b> '+esc(a.persons_involved)+'</div>':'';
+   const remarks=a.remarks?'<div class="activity-list-remarks"><b>Things to do / reminders:</b><br>'+esc(a.remarks).replace(/\. /g,'.<br>')+'</div>':'';
+   return '<div class="activity-list-item">'+time+'<span class="activity-list-title">'+esc(a.activity)+'</span>'+people+remarks+'</div>';
+ }).join('');
+}
+
 function renderPortalDashboard(){
  if(!profile||!user)return;
  document.body.classList.add('portal-logged-in');
@@ -1248,7 +1278,7 @@ function render(){
  $('usedBadge').textContent=wellnessMine.length+'/5 Wellness days used';
  $('remainBadge').textContent=Math.max(0,5-wellnessMine.length)+' Wellness remaining';
  renderLeaveDateSelector(mine);
- renderCalendar();renderActivitiesCalendar();renderRelievers();renderMyDaySchedule();renderSchoolAnnouncements();renderDashboardMemos();renderDocumentCenter();if(profile.role==='admin'){renderStaffAdmin();renderAdminScheduleList();renderSlotManager();renderBlockedDatesAdmin();}if(profile.role==='principal'||profile.role==='admin'){renderPrincipalDashboard();}if(profile.role==='administrative_officer'||profile.role==='admin'){renderAdminOfficerDashboard();}
+ renderCalendar();renderActivitiesCalendar();renderTodayActivities();renderRelievers();renderMyDaySchedule();renderSchoolAnnouncements();renderDashboardMemos();renderDocumentCenter();if(profile.role==='admin'){renderStaffAdmin();renderAdminScheduleList();renderSlotManager();renderBlockedDatesAdmin();}if(profile.role==='principal'||profile.role==='admin'){renderPrincipalDashboard();}if(profile.role==='administrative_officer'||profile.role==='admin'){renderAdminOfficerDashboard();}
  $('myLeaves').innerHTML=mine.length?'<table><tr><th>Date</th><th>Leave Type</th><th>Day</th><th>Action</th></tr>'+mine.map(x=>'<tr><td><b>'+esc(x.leave_date)+'</b></td><td><span class="badge">'+(x.leave_type==='vacation'?'VACATION LEAVE':'WELLNESS LEAVE')+'</span></td><td>'+new Date(x.leave_date+'T12:00:00').toLocaleDateString('en-US',{weekday:'long'})+'</td><td>'+(x.leave_type==='wellness'?'<button class="btn primary" data-download-relieving="'+x.leave_date+'" type="button">Download Relieving Document</button><span class="downloadStatus" style="margin-left:8px;font-size:12px"></span> ':'')+'<button class="btn danger" onclick="removeLeave('+x.id+')">Remove</button></td></tr>').join('')+'</table>':'<p class="muted">You have not plotted any leave yet.</p>';
  renderPortalDashboard();
  bindRelievingDownloadButtons();
