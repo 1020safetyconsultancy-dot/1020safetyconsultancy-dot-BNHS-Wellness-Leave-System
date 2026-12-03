@@ -147,7 +147,7 @@ body.portal-logged-in .top{position:sticky;top:0;z-index:45;box-shadow:0 4px 20p
 .activity-day{min-height:118px;border:1px solid #d9e5ef;border-radius:12px;background:#fff;padding:8px;text-align:left;vertical-align:top}
 .activity-day.blank{background:#f7f9fb;border-style:dashed}
 .activity-day .activity-num{font-weight:900;color:#264763;font-size:13px}
-.activity-day.today{outline:2px solid #1769d2}
+.activity-day.activity-today{outline:2px solid #1769d2}
 .activity-chip{display:block;margin-top:6px;border-radius:8px;padding:5px 6px;font-size:10px;line-height:1.25;font-weight:800;background:#e9f7f7;color:#116466;border:1px solid #c8e9e9}
 .activity-chip.academic{background:#eef3ff;color:#304f9a;border-color:#d5def7}
 .activity-chip.training{background:#f4efff;color:#6842a5;border-color:#e2d5fa}
@@ -708,7 +708,7 @@ body.portal-logged-in .top{position:sticky;top:0;z-index:45;box-shadow:0 4px 20p
 <noscript><div style="max-width:760px;margin:20px auto;padding:16px;background:#fff1f2;border:1px solid #fecdd3;border-radius:12px;color:#9f1239;font-family:Arial">JavaScript is required to open the BNHS Wellness Leave Portal.</div></noscript>
 <script src="online-config.js"></script>
 <script>
-const PORTAL_BUILD_ID='2026-12-03-0925';
+const PORTAL_BUILD_ID='2026-12-03-0935';
 const cfg=window.BNHS_ONLINE_CONFIG||{};let sb=null,user=null,profile=null,enteringUserId=null,profiles={},leaves=[],schedules=[],assignments=[],staff=[],activationStatus={},activationCodes={},slotOverrides={},announcements=[],schoolActivities=[],principalSummary={},blockedDates={},pendingRelieverSelections={},cursor=new Date(),activityCursor=new Date();cursor.setDate(1);
 const $=id=>document.getElementById(id),iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'),today=()=>iso(new Date());
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -1353,7 +1353,7 @@ function renderActivitiesCalendar(){
    if(n<1||n>days){h+='<div class="activity-day blank"></div>';continue}
    const d=y+'-'+String(m+1).padStart(2,'0')+'-'+String(n).padStart(2,'0');
    const rows=(schoolActivities||[]).filter(a=>a.active!==false&&a.start_date<=d&&a.end_date>=d);
-   h+='<div class="activity-day'+(d===today()?' today':'')+'"><div class="activity-num">'+n+'</div>'+
+   h+='<div class="activity-day'+(d===today()?' activity-today':'')+'"><div class="activity-num">'+n+'</div>'+
       rows.map(a=>'<div class="activity-chip '+esc(a.category||'school_activity')+'" title="'+esc(a.activity)+'">'+esc(a.time_text?a.time_text+' • '+a.activity:a.activity)+'</div>').join('')+
       '</div>';
  }
