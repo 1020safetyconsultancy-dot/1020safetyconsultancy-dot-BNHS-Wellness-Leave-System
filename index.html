@@ -495,7 +495,10 @@ body.portal-logged-in .top{position:sticky;top:0;z-index:45;box-shadow:0 4px 20p
       <h2 style="margin:0">Daily Time Record</h2>
       <div class="muted">Civil Service Form No. 48 • Encode your actual arrival and departure times for the selected month.</div>
     </div>
-    <button class="btn secondary" id="printDtrBtn" type="button">Print DTR</button>
+    <div style="display:flex;gap:8px;flex-wrap:wrap">
+      <button class="btn primary" id="downloadDtrPdfBtn" type="button">Save & Download PDF</button>
+      <button class="btn secondary" id="printDtrBtn" type="button">Print Preview</button>
+    </div>
   </div>
   <div class="dtr-toolbar">
     <div class="field">
@@ -514,7 +517,7 @@ body.portal-logged-in .top{position:sticky;top:0;z-index:45;box-shadow:0 4px 20p
       <tbody id="dtrRows"></tbody>
     </table>
   </div>
-  <div class="dtr-note">Saturdays and Sundays are automatically marked. Time entries are saved to your own portal account.</div>
+  <div class="dtr-note">Saturdays and Sundays are automatically marked. Use <b>Save & Download PDF</b> after encoding; the portal saves the month first, then downloads the completed DTR as a PDF.</div>
   <div id="dtrMsg"></div>
 </div>
 <div class="card" id="examScheduleCard">
@@ -979,9 +982,11 @@ body.portal-logged-in .top{position:sticky;top:0;z-index:45;box-shadow:0 4px 20p
 })();
 </script>
 <noscript><div style="max-width:760px;margin:20px auto;padding:16px;background:#fff1f2;border:1px solid #fecdd3;border-radius:12px;color:#9f1239;font-family:Arial">JavaScript is required to open the BNHS Wellness Leave Portal.</div></noscript>
+<script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/jspdf-autotable@3.8.4/dist/jspdf.plugin.autotable.min.js"></script>
 <script src="online-config.js"></script>
 <script>
-const PORTAL_BUILD_ID='2026-12-03-1345';
+const PORTAL_BUILD_ID='2026-12-03-1415';
 const cfg=window.BNHS_ONLINE_CONFIG||{};let sb=null,user=null,profile=null,enteringUserId=null,profiles={},leaves=[],schedules=[],assignments=[],staff=[],activationStatus={},activationCodes={},slotOverrides={},announcements=[],schoolActivities=[],masterTeachers=[],mtAssignments=[],mtObservations=[],mtCoaching=[],mtCompliance=[],principalSummary={},blockedDates={},dtrRecords=[],dtrLoadedMonth='',pendingRelieverSelections={},cursor=new Date(),activityCursor=new Date();cursor.setDate(1);
 const $=id=>document.getElementById(id),iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'),today=()=>iso(new Date());
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -1374,7 +1379,7 @@ function collectDtrRows(){
  return rows;
 }
 async function saveDtrMonth(){
- if(!user)return;
+ if(!user)return false;
  const btn=$('saveDtrBtn');btn.disabled=true;btn.textContent='Saving...';
  try{
    const rows=collectDtrRows(),month=dtrMonthStart();
@@ -1394,8 +1399,8 @@ async function saveDtrMonth(){
      }
    }
    $('dtrMsg').innerHTML='<div class="notice ok">Monthly DTR saved successfully.</div>';
-   dtrLoadedMonth='';await loadDtrMonth(true);
- }catch(e){$('dtrMsg').innerHTML='<div class="notice err">'+esc(e.message||'Unable to save DTR.')+'</div>'}
+   dtrLoadedMonth='';await loadDtrMonth(true);return true;
+ }catch(e){$('dtrMsg').innerHTML='<div class="notice err">'+esc(e.message||'Unable to save DTR.')+'</div>';return false}
  finally{btn.disabled=false;btn.textContent='Save Monthly DTR'}
 }
 function dtrPrintCopy(monthLabel,days,byDay){
@@ -1417,6 +1422,99 @@ function dtrPrintCopy(monthLabel,days,byDay){
  '<p class="verify">VERIFIED as to the prescribed office hours:</p>'+
  '<div class="principal">MARILOU P. PASALO- School Principal I</div><div class="incharge">In Charge</div>'+
  '</div>';
+}
+
+function dtrPdfRows(){
+ const month=$('dtrMonth').value||today().slice(0,7);
+ const rows=collectDtrRows(),byDay=Object.fromEntries(rows.map(x=>[x.day_no,x]));
+ const days=dtrDaysInMonth(month),out=[];
+ for(let d=1;d<=days;d++){
+   const wk=dtrWeekendLabel(month,d),r=byDay[d]||{};
+   if(wk)out.push([String(d),wk,'','','','','']);
+   else out.push([
+     String(d),
+     dtrTimeValue(r.am_arrival),
+     dtrTimeValue(r.am_departure),
+     dtrTimeValue(r.pm_arrival),
+     dtrTimeValue(r.pm_departure),
+     r.undertime_hours??'',
+     r.undertime_minutes??''
+   ]);
+ }
+ out.push(['','','','','Total','','']);
+ return out;
+}
+function drawDtrPdfCopy(doc,x,y,w,monthLabel,rows){
+ const center=x+w/2;
+ doc.setTextColor(0);
+ doc.setFont('helvetica','italic');doc.setFontSize(6.5);doc.text('Civil Service Form No. 48',x,y);
+ doc.setFont('helvetica','bold');doc.setFontSize(12);doc.text('DAILY TIME RECORD',center,y+7,{align:'center'});
+ doc.setFont('helvetica','normal');doc.setFontSize(7);doc.text('-----o0o-----',center,y+11,{align:'center'});
+ doc.setLineWidth(.2);doc.line(x,y+21,x+w,y+21);
+ doc.setFontSize(7);doc.text(String(profile.teacher_name||''),center,y+20,{align:'center'});
+ doc.setFontSize(6);doc.text('(Name)',center,y+24,{align:'center'});
+ doc.setFontSize(6.7);
+ doc.text('For the month of',x+2,y+31);
+ doc.setFont('helvetica','bold');doc.text(monthLabel.toUpperCase(),x+38,y+31);
+ doc.setFont('helvetica','normal');doc.line(x+34,y+32,x+w,y+32);
+ doc.text('Official hours for arrival',x+2,y+37);doc.text('Regular days',x+42,y+37);doc.line(x+65,y+37,x+w,y+37);
+ doc.text('and departure',x+7,y+41);doc.text('Saturdays',x+42,y+41);doc.line(x+65,y+41,x+w,y+41);
+
+ doc.autoTable({
+   startY:y+45,
+   margin:{left:x,right:297-(x+w)},
+   tableWidth:w,
+   theme:'grid',
+   styles:{fontSize:5.2,cellPadding:1.05,halign:'center',valign:'middle',lineWidth:.15,lineColor:[0,0,0],minCellHeight:4.2},
+   head:[
+     [{content:'Day',rowSpan:2},{content:'A.M.',colSpan:2},{content:'P.M.',colSpan:2},{content:'Undertime',colSpan:2}],
+     ['Arrival','Departure','Arrival','Departure','Hours','Minutes']
+   ],
+   body:rows,
+   columnStyles:{0:{cellWidth:8},1:{cellWidth:(w-8)/6},2:{cellWidth:(w-8)/6},3:{cellWidth:(w-8)/6},4:{cellWidth:(w-8)/6},5:{cellWidth:(w-8)/6},6:{cellWidth:(w-8)/6}},
+   didParseCell(data){
+     const row=data.row?.raw;
+     if(Array.isArray(row)&&(['SAT','SUN'].includes(row[1]))){
+       if(data.column.index===1){data.cell.colSpan=6;data.cell.styles.halign='left';data.cell.styles.fontStyle='bold'}
+       else if(data.column.index>1){data.cell.styles.cellWidth=0}
+     }
+     if(Array.isArray(row)&&row[4]==='Total'&&data.column.index===4){data.cell.styles.fontStyle='bold';data.cell.styles.halign='right'}
+   }
+ });
+ const ty=doc.lastAutoTable.finalY+6;
+ doc.setFont('helvetica','italic');doc.setFontSize(5.8);
+ const cert='I certify on my honor that the above is a true and correct report of the hours of work performed, record of which was made daily at the time of arrival and departure from office.';
+ doc.text(doc.splitTextToSize(cert,w-2),x+1,ty);
+ const sy=ty+14;doc.line(x,sy,x+w,sy);
+ doc.setFontSize(5.8);doc.text('VERIFIED as to the prescribed office hours:',x+1,sy+8);
+ doc.setFont('helvetica','bold');doc.setFontSize(7.2);
+ doc.text('MARILOU P. PASALO- School Principal I',center,sy+19,{align:'center'});
+ doc.line(x,sy+20,x+w,sy+20);
+ doc.setFont('helvetica','italic');doc.setFontSize(5.2);doc.text('In Charge',center,sy+23,{align:'center'});
+}
+async function downloadDtrPdf(){
+ const btn=$('downloadDtrPdfBtn');if(!btn)return;
+ btn.disabled=true;btn.textContent='Preparing PDF...';
+ try{
+   const saved=await saveDtrMonth();
+   if(!saved)return;
+   if(!window.jspdf?.jsPDF)throw new Error('PDF library did not load. Please refresh the page and try again.');
+   const month=$('dtrMonth').value||today().slice(0,7),parts=month.split('-');
+   const dt=new Date(Number(parts[0]),Number(parts[1])-1,1);
+   const monthLabel=dt.toLocaleDateString('en-US',{month:'long',year:'numeric'});
+   const rows=dtrPdfRows();
+   const {jsPDF}=window.jspdf;
+   const doc=new jsPDF({orientation:'landscape',unit:'mm',format:'a4'});
+   drawDtrPdfCopy(doc,10,8,132,monthLabel,rows);
+   drawDtrPdfCopy(doc,155,8,132,monthLabel,rows);
+   const safeName=String(profile.teacher_name||'Employee').replace(/[^A-Za-z0-9_-]+/g,'_');
+   doc.save('DTR_'+safeName+'_'+month+'.pdf');
+   $('dtrMsg').innerHTML='<div class="notice ok"><b>DTR saved and downloaded.</b> Your PDF is ready.</div>';
+ }catch(e){
+   $('dtrMsg').innerHTML='<div class="notice err">'+esc(e.message||'Unable to download DTR PDF.')+'</div>';
+ }finally{
+   btn.disabled=false;btn.textContent='Save & Download PDF';
+ }
 }
 function printDtr(){
  const month=$('dtrMonth').value||today().slice(0,7),parts=month.split('-'),dt=new Date(Number(parts[0]),Number(parts[1])-1,1);
@@ -2940,6 +3038,7 @@ $('logoutBtn').onclick=async()=>{
   if(btn){btn.disabled=false;btn.textContent='Sign Out'}
 };
 $('saveDtrBtn').onclick=saveDtrMonth;
+$('downloadDtrPdfBtn').onclick=downloadDtrPdf;
 $('printDtrBtn').onclick=printDtr;
 $('dtrMonth').onchange=()=>{dtrLoadedMonth='';loadDtrMonth(true)};
 $('mtAssignBtn').onclick=assignTeacherToMaster;
