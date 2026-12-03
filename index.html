@@ -1375,7 +1375,7 @@ function renderDtr(){
  for(let d=1;d<=days;d++){
    const wk=dtrWeekendLabel(month,d),r=byDay[d]||{},reason=String(r.remarks||'').trim();
    if(wk){
-     html+='<tr class="dtr-weekend"><td>'+d+'</td><td colspan="9">'+wk+'</td></tr>';
+     html+='<tr class="dtr-weekend"><td>'+d+'</td><td></td><td></td><td></td><td></td><td></td><td></td><td>'+wk+'</td><td></td><td></td></tr>';
    }else{
      const isReason=!!reason;
      const known=reasonOptions.includes(reason);
@@ -1552,7 +1552,7 @@ function dtrExactCopyHtml(monthLabel,days,byDay,isLeft){
  for(let d=1;d<=days;d++){
    const wk=dtrWeekendLabel($('dtrMonth').value,d),r=byDay[d]||{};
    if(wk){
-   rows+='<tr><td class="dayno">'+d+'</td><td class="timecell">'+wk+'</td><td class="timecell"></td><td class="timecell"></td><td class="timecell"></td><td class="utcell"></td><td class="utcell"></td></tr>';
+   rows+='<tr><td class="dayno">'+d+'</td><td class="timecell"></td><td class="timecell"></td><td class="timecell"></td><td class="timecell"></td><td class="utcell"></td><td class="utcell">'+wk+'</td></tr>';
  }else if(String(r.remarks||'').trim()){
    rows+='<tr><td class="dayno">'+d+'</td><td colspan="6" class="timecell dtr-printed-reason" style="font-weight:700;text-align:center">'+esc(String(r.remarks).trim())+'</td></tr>';
  }else{
