@@ -982,11 +982,12 @@ body.portal-logged-in .top{position:sticky;top:0;z-index:45;box-shadow:0 4px 20p
 })();
 </script>
 <noscript><div style="max-width:760px;margin:20px auto;padding:16px;background:#fff1f2;border:1px solid #fecdd3;border-radius:12px;color:#9f1239;font-family:Arial">JavaScript is required to open the BNHS Wellness Leave Portal.</div></noscript>
+<script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/jspdf-autotable@3.8.4/dist/jspdf.plugin.autotable.min.js"></script>
 <script src="online-config.js"></script>
 <script>
-const PORTAL_BUILD_ID='2026-12-03-1435';
+const PORTAL_BUILD_ID='2026-12-03-1455';
 const cfg=window.BNHS_ONLINE_CONFIG||{};let sb=null,user=null,profile=null,enteringUserId=null,profiles={},leaves=[],schedules=[],assignments=[],staff=[],activationStatus={},activationCodes={},slotOverrides={},announcements=[],schoolActivities=[],masterTeachers=[],mtAssignments=[],mtObservations=[],mtCoaching=[],mtCompliance=[],principalSummary={},blockedDates={},dtrRecords=[],dtrLoadedMonth='',pendingRelieverSelections={},cursor=new Date(),activityCursor=new Date();cursor.setDate(1);
 const $=id=>document.getElementById(id),iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'),today=()=>iso(new Date());
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -1403,94 +1404,89 @@ async function saveDtrMonth(){
  }catch(e){$('dtrMsg').innerHTML='<div class="notice err">'+esc(e.message||'Unable to save DTR.')+'</div>';return false}
  finally{btn.disabled=false;btn.textContent='Save Monthly DTR'}
 }
-function dtrPrintCopy(monthLabel,days,byDay){
+
+function dtrExactCopyHtml(monthLabel,days,byDay,isLeft){
  let rows='';
  for(let d=1;d<=days;d++){
    const wk=dtrWeekendLabel($('dtrMonth').value,d),r=byDay[d]||{};
-   rows+='<tr><td>'+d+'</td>'+(wk?'<td colspan="6" style="text-align:left;font-weight:700">'+wk+'</td>':
-     '<td>'+esc(dtrTimeValue(r.am_arrival))+'</td><td>'+esc(dtrTimeValue(r.am_departure))+'</td><td>'+esc(dtrTimeValue(r.pm_arrival))+'</td><td>'+esc(dtrTimeValue(r.pm_departure))+'</td><td>'+esc(r.undertime_hours??'')+'</td><td>'+esc(r.undertime_minutes??'')+'</td>')+'</tr>';
+   rows+='<tr>'+
+     '<td class="dayno">'+d+'</td>'+
+     '<td class="timecell">'+(wk?wk:esc(dtrTimeValue(r.am_arrival)))+'</td>'+
+     '<td class="timecell">'+(wk?'':esc(dtrTimeValue(r.am_departure)))+'</td>'+
+     '<td class="timecell">'+(wk?'':esc(dtrTimeValue(r.pm_arrival)))+'</td>'+
+     '<td class="timecell">'+(wk?'':esc(dtrTimeValue(r.pm_departure)))+'</td>'+
+     '<td class="utcell">'+(wk?'':esc(r.undertime_hours??''))+'</td>'+
+     '<td class="utcell">'+(wk?'':esc(r.undertime_minutes??''))+'</td>'+
+   '</tr>';
  }
- return '<div class="dtr-copy">'+
- '<div class="formno">Civil Service Form No. 48</div>'+
- '<h1>DAILY TIME RECORD</h1><div class="orn">-----o0o-----</div>'+
- '<div class="name-line">'+esc(profile.teacher_name||'')+'</div><div class="name-cap">(Name)</div>'+
- '<div class="monthline">For the month of <b>'+esc(monthLabel.toUpperCase())+'</b></div>'+
- '<div class="hours">Official hours for arrival&nbsp;&nbsp;&nbsp; Regular days ____________<br>&nbsp;&nbsp;&nbsp;&nbsp;and departure&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; Saturdays ____________</div>'+
- '<table><thead><tr><th rowspan="2">Day</th><th colspan="2">A.M.</th><th colspan="2">P.M.</th><th colspan="2">Undertime</th></tr><tr><th>Arrival</th><th>Departure</th><th>Arrival</th><th>Departure</th><th>Hours</th><th>Minutes</th></tr></thead><tbody>'+rows+'<tr><td colspan="5" style="text-align:right"><b>Total</b></td><td></td><td></td></tr></tbody></table>'+
- '<p class="cert">I certify on my honor that the above is a true and correct report of the hours of work performed, record of which was made daily at the time of arrival and departure from office.</p>'+
- '<div class="sigline"></div>'+
- '<p class="verify">VERIFIED as to the prescribed office hours:</p>'+
- '<div class="principal">MARILOU P. PASALO- School Principal I</div><div class="incharge">In Charge</div>'+
- '</div>';
+ const cert=isLeft
+   ? 'I certify on my honor that the above is a true a7nd correct report of the hours of work performed, record of which was made daily at the time of arrival and departure from office.'
+   : 'I certify on my honor that the above is a true and correct report of the hours of work performed, record of which was made daily at the time of arrival and departure from office.';
+ return '<section class="dtr-exact-copy">'+
+   '<div class="dtr-formno">Civil Service Form No. 48</div>'+
+   '<div class="dtr-title">DAILY TIME RECORD</div>'+
+   '<div class="dtr-orn">-----o0o-----</div>'+
+   '<div class="dtr-name-line">'+esc(profile.teacher_name||'')+'</div>'+
+   '<div class="dtr-name-label">(Name)</div>'+
+   '<div class="dtr-month-row"><span>For the month of</span><span class="dtr-month-value">'+esc(monthLabel.toUpperCase())+'</span></div>'+
+   '<div class="dtr-hours-grid">'+
+     '<div>Official hours for arrival<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;and departure</div>'+
+     '<div>Regular days&nbsp;&nbsp;&nbsp;&nbsp;________________<br>Saturdays&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;________________</div>'+
+   '</div>'+
+   '<table class="dtr-exact-table">'+
+     '<thead>'+
+       '<tr><th rowspan="2">Day</th><th colspan="2">A.M.</th><th colspan="2">P.M.</th><th colspan="2">Undertime</th></tr>'+
+       '<tr><th>Arrival</th><th>Depar-<br>ture</th><th>Arrival</th><th>Depar-<br>ture</th><th>Hours</th><th>Min-<br>utes</th></tr>'+
+     '</thead>'+
+     '<tbody>'+rows+
+       '<tr class="dtr-total-row"><td colspan="5"></td><td colspan="2" class="dtr-total">Total</td></tr>'+
+     '</tbody>'+
+   '</table>'+
+   '<div class="dtr-cert">'+esc(cert)+'</div>'+
+   '<div class="dtr-sign-line"></div>'+
+   '<div class="dtr-verified">VERIFIED as to the prescribed office hours:</div>'+
+   '<div class="dtr-principal">MARILOU P. PASALO- School Principal I</div>'+
+   '<div class="dtr-incharge">In Charge</div>'+
+ '</section>';
 }
-
-function dtrPdfRows(sourceRows){
+function dtrExactStyles(){
+ return '<style>'+
+ '@page{size:A4 landscape;margin:7mm}'+
+ '*{box-sizing:border-box}html,body{margin:0;padding:0;background:#fff;color:#111;font-family:Arial,Helvetica,sans-serif}'+
+ '.dtr-exact-sheet{width:283mm;min-height:196mm;margin:0 auto;display:grid;grid-template-columns:1fr 1fr;gap:13mm;padding-top:1mm}'+
+ '.dtr-exact-copy{position:relative;font-size:8.1pt;min-width:0}'+
+ '.dtr-formno{font-style:italic;font-size:7.7pt;margin-bottom:2mm}'+
+ '.dtr-title{text-align:center;font-weight:700;font-size:14pt;line-height:1.1}'+
+ '.dtr-orn{text-align:center;font-size:8pt;margin:0.5mm 0 8mm}'+
+ '.dtr-name-line{height:7mm;border-bottom:.35mm solid #222;text-align:center;padding-top:3mm;font-size:8.5pt}'+
+ '.dtr-name-label{text-align:center;font-size:7pt;margin-top:.4mm;margin-bottom:4mm}'+
+ '.dtr-month-row{display:grid;grid-template-columns:31mm 1fr;align-items:end;font-size:7.8pt;margin-bottom:1.8mm}'+
+ '.dtr-month-value{border-bottom:.3mm solid #222;text-align:center;font-weight:700;padding-bottom:.5mm}'+
+ '.dtr-hours-grid{display:grid;grid-template-columns:1fr 1.08fr;font-size:7.3pt;line-height:1.35;margin-bottom:2mm}'+
+ '.dtr-exact-table{width:100%;border-collapse:collapse;table-layout:fixed}'+
+ '.dtr-exact-table th,.dtr-exact-table td{border:.28mm solid #222;text-align:center;padding:0;height:4.65mm;font-size:7pt;line-height:1.05}'+
+ '.dtr-exact-table thead tr:first-child th{height:5.1mm;font-weight:700}'+
+ '.dtr-exact-table thead tr:nth-child(2) th{height:7.2mm;font-size:6.5pt}'+
+ '.dtr-exact-table th:first-child,.dtr-exact-table .dayno{width:9mm;font-weight:700}'+
+ '.dtr-exact-table .utcell{width:12mm}'+
+ '.dtr-total-row td{height:4.8mm}.dtr-total{text-align:left!important;padding-left:1.5mm!important;font-weight:400}'+
+ '.dtr-cert{font-size:6.3pt;font-style:italic;line-height:1.25;margin-top:15mm;min-height:11mm}'+
+ '.dtr-sign-line{border-bottom:.35mm solid #111;height:6mm;margin-top:1mm}'+
+ '.dtr-verified{font-size:6.5pt;font-style:italic;margin-top:5mm}'+
+ '.dtr-principal{text-align:center;font-weight:700;font-size:8pt;border-bottom:.35mm solid #111;margin-top:8mm;padding-bottom:.4mm}'+
+ '.dtr-incharge{text-align:center;font-size:6pt;font-style:italic;margin-top:.5mm}'+
+ '.no-print{margin:0 0 5mm;font-size:12px}'+
+ '@media print{.no-print{display:none}.dtr-exact-sheet{margin:0}}'+
+ '</style>';
+}
+function dtrExactSheetHtml(monthLabel,sourceRows){
  const month=$('dtrMonth').value||today().slice(0,7);
- const rows=sourceRows||collectDtrRows(),byDay=Object.fromEntries(rows.map(x=>[x.day_no,x]));
- const days=dtrDaysInMonth(month),out=[];
- for(let d=1;d<=days;d++){
-   const wk=dtrWeekendLabel(month,d),r=byDay[d]||{};
-   if(wk)out.push([String(d),wk,'','','','','']);
-   else out.push([
-     String(d),
-     dtrTimeValue(r.am_arrival),
-     dtrTimeValue(r.am_departure),
-     dtrTimeValue(r.pm_arrival),
-     dtrTimeValue(r.pm_departure),
-     r.undertime_hours??'',
-     r.undertime_minutes??''
-   ]);
- }
- out.push(['','','','','Total','','']);
- return out;
-}
-function drawDtrPdfCopy(doc,x,y,w,monthLabel,rows){
- const center=x+w/2;
- doc.setTextColor(0);
- doc.setFont('helvetica','italic');doc.setFontSize(6.5);doc.text('Civil Service Form No. 48',x,y);
- doc.setFont('helvetica','bold');doc.setFontSize(12);doc.text('DAILY TIME RECORD',center,y+7,{align:'center'});
- doc.setFont('helvetica','normal');doc.setFontSize(7);doc.text('-----o0o-----',center,y+11,{align:'center'});
- doc.setLineWidth(.2);doc.line(x,y+21,x+w,y+21);
- doc.setFontSize(7);doc.text(String(profile.teacher_name||''),center,y+20,{align:'center'});
- doc.setFontSize(6);doc.text('(Name)',center,y+24,{align:'center'});
- doc.setFontSize(6.7);
- doc.text('For the month of',x+2,y+31);
- doc.setFont('helvetica','bold');doc.text(monthLabel.toUpperCase(),x+38,y+31);
- doc.setFont('helvetica','normal');doc.line(x+34,y+32,x+w,y+32);
- doc.text('Official hours for arrival',x+2,y+37);doc.text('Regular days',x+42,y+37);doc.line(x+65,y+37,x+w,y+37);
- doc.text('and departure',x+7,y+41);doc.text('Saturdays',x+42,y+41);doc.line(x+65,y+41,x+w,y+41);
-
- doc.autoTable({
-   startY:y+45,
-   margin:{left:x,right:297-(x+w)},
-   tableWidth:w,
-   theme:'grid',
-   styles:{fontSize:5.2,cellPadding:1.05,halign:'center',valign:'middle',lineWidth:.15,lineColor:[0,0,0],minCellHeight:4.2},
-   head:[
-     [{content:'Day',rowSpan:2},{content:'A.M.',colSpan:2},{content:'P.M.',colSpan:2},{content:'Undertime',colSpan:2}],
-     ['Arrival','Departure','Arrival','Departure','Hours','Minutes']
-   ],
-   body:rows,
-   columnStyles:{0:{cellWidth:8},1:{cellWidth:(w-8)/6},2:{cellWidth:(w-8)/6},3:{cellWidth:(w-8)/6},4:{cellWidth:(w-8)/6},5:{cellWidth:(w-8)/6},6:{cellWidth:(w-8)/6}},
-   didParseCell(data){
-     const row=data.row?.raw;
-     if(Array.isArray(row)&&(['SAT','SUN'].includes(row[1]))){
-       if(data.column.index===1){data.cell.colSpan=6;data.cell.styles.halign='left';data.cell.styles.fontStyle='bold'}
-       else if(data.column.index>1){data.cell.styles.cellWidth=0}
-     }
-     if(Array.isArray(row)&&row[4]==='Total'&&data.column.index===4){data.cell.styles.fontStyle='bold';data.cell.styles.halign='right'}
-   }
- });
- const ty=doc.lastAutoTable.finalY+6;
- doc.setFont('helvetica','italic');doc.setFontSize(5.8);
- const cert='I certify on my honor that the above is a true and correct report of the hours of work performed, record of which was made daily at the time of arrival and departure from office.';
- doc.text(doc.splitTextToSize(cert,w-2),x+1,ty);
- const sy=ty+14;doc.line(x,sy,x+w,sy);
- doc.setFontSize(5.8);doc.text('VERIFIED as to the prescribed office hours:',x+1,sy+8);
- doc.setFont('helvetica','bold');doc.setFontSize(7.2);
- doc.text('MARILOU P. PASALO- School Principal I',center,sy+19,{align:'center'});
- doc.line(x,sy+20,x+w,sy+20);
- doc.setFont('helvetica','italic');doc.setFontSize(5.2);doc.text('In Charge',center,sy+23,{align:'center'});
+ const days=dtrDaysInMonth(month);
+ const byDay=Object.fromEntries((sourceRows||collectDtrRows()).map(x=>[x.day_no,x]));
+ return '<div class="dtr-exact-sheet">'+
+   dtrExactCopyHtml(monthLabel,days,byDay,true)+
+   dtrExactCopyHtml(monthLabel,days,byDay,false)+
+ '</div>';
 }
 async function downloadDtrPdf(){
  const btn=$('downloadDtrPdfBtn');if(!btn)return;
@@ -1499,19 +1495,27 @@ async function downloadDtrPdf(){
  try{
    const saved=await saveDtrMonth();
    if(!saved)return;
-   if(!window.jspdf?.jsPDF)throw new Error('PDF library did not load. Please refresh the page and try again.');
+   if(!window.html2canvas||!window.jspdf?.jsPDF)throw new Error('PDF libraries did not load. Refresh the page and try again.');
    const month=$('dtrMonth').value||today().slice(0,7),parts=month.split('-');
    const dt=new Date(Number(parts[0]),Number(parts[1])-1,1);
    const monthLabel=dt.toLocaleDateString('en-US',{month:'long',year:'numeric'});
-   const rows=dtrPdfRows(currentRows);
+
+   const host=document.createElement('div');
+   host.style.cssText='position:fixed;left:-20000px;top:0;width:1123px;background:#fff;z-index:-1';
+   host.innerHTML=dtrExactStyles()+dtrExactSheetHtml(monthLabel,currentRows);
+   document.body.appendChild(host);
+   const sheet=host.querySelector('.dtr-exact-sheet');
+   const canvas=await html2canvas(sheet,{scale:2,backgroundColor:'#ffffff',useCORS:true,logging:false});
+   const img=canvas.toDataURL('image/png');
    const {jsPDF}=window.jspdf;
    const doc=new jsPDF({orientation:'landscape',unit:'mm',format:'a4'});
-   drawDtrPdfCopy(doc,10,8,132,monthLabel,rows);
-   drawDtrPdfCopy(doc,155,8,132,monthLabel,rows);
+   doc.addImage(img,'PNG',7,7,283,196,undefined,'FAST');
    const safeName=String(profile.teacher_name||'Employee').replace(/[^A-Za-z0-9_-]+/g,'_');
    doc.save('DTR_'+safeName+'_'+month+'.pdf');
-   $('dtrMsg').innerHTML='<div class="notice ok"><b>DTR saved and downloaded.</b> Your PDF is ready.</div>';
+   host.remove();
+   $('dtrMsg').innerHTML='<div class="notice ok"><b>DTR saved and downloaded.</b> The PDF uses the same unchanged Civil Service Form No. 48 template as Print Preview.</div>';
  }catch(e){
+   document.querySelectorAll('body > div').forEach(el=>{if(el.style?.left==='-20000px')el.remove()});
    $('dtrMsg').innerHTML='<div class="notice err">'+esc(e.message||'Unable to download DTR PDF.')+'</div>';
  }finally{
    btn.disabled=false;btn.textContent='Save & Download PDF';
@@ -1519,18 +1523,18 @@ async function downloadDtrPdf(){
 }
 async function printDtr(){
  const currentRows=collectDtrRows();
- const month=$('dtrMonth').value||today().slice(0,7),parts=month.split('-'),dt=new Date(Number(parts[0]),Number(parts[1])-1,1);
+ const month=$('dtrMonth').value||today().slice(0,7),parts=month.split('-');
+ const dt=new Date(Number(parts[0]),Number(parts[1])-1,1);
  const monthLabel=dt.toLocaleDateString('en-US',{month:'long',year:'numeric'});
- const days=dtrDaysInMonth(month),byDay=Object.fromEntries(currentRows.map(x=>[x.day_no,x]));
  const saved=await saveDtrMonth();
  if(!saved)return;
- const w=window.open('','_blank');if(!w){$('dtrMsg').innerHTML='<div class="notice err">Please allow pop-ups to print the DTR.</div>';return}
- const copy=dtrPrintCopy(monthLabel,days,byDay);
- w.document.write('<!doctype html><html><head><meta charset="utf-8"><title>DTR - '+esc(profile.teacher_name||'')+'</title><style>'+
- '@page{size:A4 landscape;margin:9mm}body{font-family:Arial,sans-serif;color:#111;margin:0}.sheet{display:grid;grid-template-columns:1fr 1fr;gap:18mm}.dtr-copy{font-size:9px}.formno{font-style:italic;font-size:8px}.dtr-copy h1{text-align:center;font-size:15px;margin:6px 0 0}.orn{text-align:center;margin-bottom:14px}.name-line{border-bottom:1px solid #111;text-align:center;height:16px;font-size:10px}.name-cap{text-align:center;font-size:8px;margin-bottom:7px}.monthline{margin:5px 0}.hours{line-height:1.45;margin-bottom:5px}.dtr-copy table{width:100%;border-collapse:collapse}.dtr-copy th,.dtr-copy td{border:1px solid #111;padding:2px 3px;height:13px;text-align:center;font-size:8px}.cert{font-size:7.5px;font-style:italic;margin-top:20px;line-height:1.25}.sigline{border-bottom:1px solid #111;height:14px}.verify{font-size:7.5px;font-style:italic;margin-top:10px}.principal{text-align:center;font-weight:700;border-bottom:1px solid #111;margin-top:15px;font-size:9px}.incharge{text-align:center;font-size:7px;font-style:italic}.no-print{margin-bottom:8px}@media print{.no-print{display:none}}</style></head><body><button class="no-print" onclick="window.print()">Print</button><div class="sheet">'+copy+copy+'</div></body></html>');
+ const w=window.open('','_blank');
+ if(!w){$('dtrMsg').innerHTML='<div class="notice err">Please allow pop-ups to print the DTR.</div>';return}
+ w.document.write('<!doctype html><html><head><meta charset="utf-8"><title>DTR - '+esc(profile.teacher_name||'')+'</title>'+dtrExactStyles()+'</head><body><button class="no-print" onclick="window.print()">Print</button>'+dtrExactSheetHtml(monthLabel,currentRows)+'</body></html>');
  w.document.close();
- $('dtrMsg').innerHTML='<div class="notice ok"><b>DTR saved.</b> Print Preview is showing the exact times currently encoded in the form.</div>';
+ $('dtrMsg').innerHTML='<div class="notice ok"><b>DTR saved.</b> Print Preview uses the exact same template and the values currently encoded on-screen.</div>';
 }
+
 const EXAM_SCHEDULE_DATA=[["PHOENIX","MARCO",[["8:30-9:30","MAPEH MARCO"],["10:00-11:00","ESP HAZEL"],["1:00-2:00","TLE 7 MARIE ANN"],["3:00-4:00","BILLY MATH"]],[["8:30-9:30","FILIPINO NENITA"],["10:00-11:00","SCIENCE CHARMAINE F"],["1:00-2:00","AP AIRAH SOFIA"],["2:30-3:30","ENGLISH HAZEL"]]],["AMAZON","HAZEL",[["8:30-9:30","ESP HAZEL"],["10:00-11:00","MAPEH MARCO"],["1:00-2:00","TLE 7 NICCA"],["3:00-4:00","FILIPINO NENITA"]],[["8:30-9:30","BILLY MATH"],["10:00-11:00","AP AIRAH SOFIA"],["1:00-2:00","ENGLISH HAZEL"],["2:30-3:30","SCIENCE CHARMAINE F"]]],["CALYPSO","BILLY",[["8:30-9:30","BILLY MATH"],["10:00-11:00","SCIENCE CHARMAINE"],["1:00-2:00","TLE 7 ALINE"],["3:00-4:00","WILMA FILIPINO"]],[["8:30-9:30","MAPEH MARVIN DLC"],["10:00-11:00","VALUES BRYAN TH"],["1:00-2:00","VANESSA ENGLISH"],["2:30-3:30","AP AIRAH SOFIA"]]],["PEGASUS","CHARMAINE",[["8:30-9:30","SCIENCE CHARMAINE"],["10:00-11:00","VANESSA ENGLISH"],["1:00-2:00","TLE 7 AILEEN"],["3:00-4:00","AP AIRAH SOFIA"]],[["8:30-9:30","VALUES BRYAN"],["10:00-11:00","MAPEH MARVIN DLC"],["1:00-2:00","BILLY MATH"],["2:30-3:30","WILMA FILIPINO"]]],["ANDROMEDA","RUBY",[["8:30-9:30","SCIENCE RUBY"],["10:00-11:00","AIDA MATH"],["1:00-2:00","FILIPINO RUSCHELLE"],["3:00-4:00","VAL ED DEXTER F"]],[["8:30-9:30","JONATHAN MAPEH"],["10:00-11:00","ENGLISH ZYRELLE"],["1:00-2:00","AP BEVS"],["2:30-3:30","TLE 7 AILEEN"]]],["GEMINI","JONATHAN",[["8:30-9:30","JONATHAN MAPEH"],["10:00-11:00","AP BEVS"],["1:00-2:00","ENGLISH ZYRELLE"],["3:00-4:00","FILIPINO RUSCHELLE"]],[["8:30-9:30","VAL ED DEXTER"],["10:00-11:00","TLE 8 ALINE"],["1:00-2:00","AIDA MATH"],["2:30-3:30","SCIENCE RUBY"]]],["LEO","LOVELYN",[["8:30-9:30","TLE LOVELYN"],["10:00-11:00","WILMA FILIPINO"],["1:00-2:00","AIDA MATH"],["3:00-4:00","MAPEH BRYAN"]],[["8:30-9:30","ENGLISH ZYRELLE"],["10:00-11:00","SCIENCE RUBY"],["1:00-2:00","VAL ED DEXTER f"],["2:30-3:30","AP BEVS"]]],["ORION","BEVS",[["8:30-9:30","AP BEVS"],["10:00-11:00","MAPEH BRYAN"],["1:00-2:00","WILMA FILIPINO"],["3:00-4:00","TLE 7 NICCA"]],[["8:30-9:30","VAL ED - PJ"],["10:00-11:00","AIDA MATH"],["1:00-2:00","SCIENCE RUBY"],["2:30-3:30","ENGLISH ZYRELLE"]]],["AMIHAN","NITZ",[["8:30-9:30","FILIPINO"],["10:00-11:00","TLE 9"],["1:00-2:00","AP JERWIN"],["3:00-4:00","MATH MARY JOY"]],[["8:30-9:30","MAPEH MARCO"],["10:00-11:00","LYNJELLE VAL ED"],["1:00-2:00","ENGLISH KATH"],["2:30-3:30","SCIENCE JMC"]]],["MAKILING","RUSCHELLE",[["8:30-9:30","FILIPINO  RUSCHELLE"],["10:00-11:00","TLE 9"],["1:00-2:00","MATH MAJOY"],["3:00-4:00","LYNJELLE VAL ED"]],[["8:30-9:30","ENGLISH KATH"],["10:00-11:00","SCIENCE JMC"],["1:00-2:00","MAPEH- PJ"],["2:30-3:30","AP JERWIN"]]],["HABAGAT","MAJOY",[["8:30-9:30","MATH MAJOY"],["10:00-11:00","TLE"],["1:00-2:00","JONATHAN MAPEH"],["3:00-4:00","SCIENCE JMC"]],[["8:30-9:30","AP JERWIN"],["10:00-11:00","ENGLISH KATH"],["1:00-2:00","FILIPINO NENITA"],["2:30-3:30","LYNJELLE VAL ED"]]],["KANLAON","KATHLYN",[["8:30-9:30","ENGLISH KATH"],["10:00-11:00","TLE 9"],["1:00-2:00","VALUES BRYAN"],["3:00-4:00","MAPEH- PJ"]],[["8:30-9:30","FILIPINO RUSCHELLE"],["10:00-11:00","AP JERWIN"],["1:00-2:00","LYNJELLE VAL ED"],["2:30-3:30","MATH MAJOY"]]],["APOLLO","CAROL",[["8:30-9:30","AP CAROL"],["10:00-11:00","MELVILYN ENGLISH"],["1:00-2:00","HAZEL MAPEH"],["3:00-4:00","TLE 10"]],[["8:30-9:30","LYNJELLE VAL ED"],["10:00-11:00","SCIENCE TINA F"],["1:00-2:00","KC MATH MTWTH"],["2:30-3:30","FILIPINO JOEY"]]],["CERES","KC",[["8:30-9:30","KC MATH"],["10:00-11:00","FILIPINO JOEY"],["1:00-2:00","MELVILYN ENGLISH"],["3:00-4:00","TLE 10"]],[["8:30-9:30","AP CAROL"],["10:00-11:00","HAZEL MAPEH"],["1:00-2:00","LYNJELLE VAL ED WTHF"],["2:30-3:30","SCIENCE TINA"]]],["CUPID","JOEY",[["8:30-9:30","FILIPINO JOEY"],["10:00-11:00","AP CAROL"],["1:00-2:00","MAPEH DEXTER"],["3:00-4:00","TLE 10"]],[["8:30-9:30","SCIENCE TINA"],["10:00-11:00","VAL ED - PJ"],["1:00-2:00","ENGLISH  MELISSA"],["2:30-3:30","KC MATH"]]],["FLORA","TINA",[["8:30-9:30","SCIENCE TINA"],["10:00-11:00","KC MATH"],["1:00-2:00","VAL ED - PJ"],["3:00-4:00","TLE 10"]],[["8:30-9:30","FILIPINO JOEY"],["10:00-11:00","MAPEH DEXTER"],["1:00-2:00","AP CAROL"],["2:30-3:30","ENGLISH  MELISSA"]]],["WW","MELISSA",[["8:30-9:30","CREATIVE WRITING MELISSA"],["10:00-11:00","IRAH CAREER"],["1:00-2:00","GEN SCIENCE CRISTINA"],["3:00-4:00","GEN MATH ANGIE"]],[["8:30-9:30","HISTORY DANIEL"],["10:00-11:00","VANESSA ENGLISH"],["1:00-2:00","KOM VENA"]]],["MARX","RANDY",[["8:30-9:30","POLITICS RANDY"],["10:00-11:00","ORAL COM MELISSA"],["1:00-2:00","HISTORY BEVS"],["3:00-4:00","SCIENCE JMC"]],[["8:30-9:30","IRAH CAREER"],["10:00-11:00","BILLY GEN MATH"],["2:30-3:30","KOM VENA"]]],["NEWTON","JEERY",[["8:30-9:30","FINITE MATH JERRY"],["10:00-11:00","KOM VENA"],["1:00-2:00","IRAH CAREER"],["3:00-4:00","GEN SCIENCE RUBY"]],[["8:30-9:30","GEN MATH ANGIE"],["10:00-11:00","FINITE MATH JERRY"],["1:00-2:00","HISTORY DANIEL"]]],["CANTOR","VENA",[["8:30-9:30","KOM VENA"],["10:00-11:00","GEN MATH ANGIE"],["1:00-2:00","HISTORY AIRAH SOFIA"],["3:00-4:00","ORAL COM MELISSA"]],[["8:30-9:30","ORG MGT NICCA"],["10:00-11:00","AMBAY CAREER"],["1:00-2:00","SCIENCE CHARMAINE"]]],["CURIE","HARLEY",[["8:30-9:30","GEN MATH HARLEY"],["10:00-11:00","HISTORY AIRAH SOFIA"],["1:00-2:00","ORAL COM MELISSA"],["3:00-4:00","IRAH CAREER"]],[["8:30-9:30","KOM VENA"],["10:00-11:00","GEN BIO 1 CRISTINA"],["1:00-2:00","SCIENCE TINA"]]],["GUERRERO","JOHN MARVIN",[["8:30-9:30","OAP JMT / GENA BC"],["10:00-11:00","SCIENCE JMC"],["1:00-2:00","KOM VENA"],["3:00-4:00","HISTORY JMT"]],[["8:30-9:30","GEN MATH MAJOY"],["10:00-11:00","IRAH CAREER"],["2:30-3:30","VANESSA ENGLISH"]]],["SHAKESPEARE","HAZEL",[["8:30-9:30","HAZEL CREATIVE WRITING"],["10:00-11:00","PHILO DANIEL"],["3:00-4:00","PR2 HARLEY"]],[["8:30-9:30","UCSP HELEN"],["10:00-11:00","MIL VENA"],["2:30-3:30","PE - PJ"]]],["FROST","DANIEL",[["8:30-9:30","PHILO DANIEL"],["10:00-11:00","HAZEL CREATIVE WRITING"],["1:00-2:00","PR2 JERRY"]],[["8:30-9:30","MIL WILMA"],["10:00-11:00","PE MARCO"],["1:00-2:00","UCSP MARVIN DLC"]]],["TESLA","ANGELENE",[["8:30-9:30","P6 ANGIE"],["10:00-11:00","PE MARVIN DLC"],["1:00-2:00","UCSP RANDY"],["3:00-4:00","PHILO ZYRELLE"]],[["8:30-9:30","MIL LOVELYN"],["10:00-11:00","PR2 HARLEY"]]],["MENDEL","CRISTINA",[["8:30-9:30","GEN BIO 1 CRISTINA"],["10:00-11:00","UCSP KATH"],["1:00-2:00","PHILO GENA"],["3:00-4:00","PE MARVIN DLC"]],[["8:30-9:30","MIL AMBAY"],["10:00-11:00","PR2 HELEN"]]],["LOVELACE","HELEN",[["8:30-9:30","PR 2 HELEN"],["10:00-11:00","PE - PJ"],["3:00-4:00","MIL VENA"]],[["8:30-9:30","PHILO GENA"],["10:00-11:00","UCSP RANDY"],["1:00-2:00","FABM JERRY"]]],["RAMIREZ","VANESSA",[["8:30-9:30","UCSP VANESSA"],["10:00-11:00","PR2 HARLEY"],["1:00-2:00","OAP 2 JMT"]],[["8:30-9:30","PE - PJ"],["10:00-11:00","ACP 2 ABUMANGLAG"],["1:00-2:00","MIL MAAN"]]],["VELASCO TVL B","GENA",[["8:30-9:30","PE MARVIN DLC"],["10:00-11:00","GENA BC 3"],["1:00-2:00","MIL AILEEN"],["3:00-4:00","PR2 HELEN"]],[["8:30-9:30","BC MCOLOBONG"],["10:00-11:00","UCSP VANESSA"]]],["11 ALS AGRI","",[],[]],["12 ALS AGRI","",[],[]],["12 ALS BC","",[],[]]];
 function renderExamSchedule(){
  const select=$('examSectionSelect'),view=$('examScheduleView'),badge=$('examAdviserBadge');
