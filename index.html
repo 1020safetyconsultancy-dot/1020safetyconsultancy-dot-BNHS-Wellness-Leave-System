@@ -307,6 +307,13 @@ body.portal-logged-in .top{position:sticky;top:0;z-index:45;box-shadow:0 4px 20p
 #supplyRequestsCard th,#supplyRequestsCard td{padding:8px;border-bottom:1px solid #dbe5ef;text-align:left;vertical-align:top;font-size:13px;overflow-wrap:anywhere}
 #supplyRequestsCard th{background:#edf3f9;color:#17375e}
 #supplyRequestsCard td textarea{min-width:105px}
+#guidanceCard .gc-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin:12px 0}
+#guidanceCard .gc-wide{grid-column:1/-1}#guidanceCard label{display:block;font-size:13px;font-weight:700}
+#guidanceCard input,#guidanceCard textarea,#guidanceCard select{box-sizing:border-box;width:100%;padding:8px;border:1px solid #cbd5e1;border-radius:8px;font:inherit}
+#guidanceCard .gc-toolbar{display:flex;gap:10px;align-items:center;flex-wrap:wrap}#guidanceCard .gc-toolbar select{width:auto}
+#guidanceCard .gc-record{border:1px solid #dbe5ef;border-left:4px solid #168b91;border-radius:10px;padding:12px;margin:8px 0;overflow-wrap:anywhere}
+#guidanceCard .gc-record p{white-space:pre-wrap}
+#guidanceCard [hidden]{display:none!important}
 </style>
 </head>
 <body>
@@ -337,6 +344,7 @@ body.portal-logged-in .top{position:sticky;top:0;z-index:45;box-shadow:0 4px 20p
   <button class="portal-nav-btn" data-module="exams"><span class="portal-nav-icon">E</span>Exam Schedule</button>
   <button class="portal-nav-btn" data-module="schedule"><span class="portal-nav-icon">S</span>Class Schedule</button>
   <button class="portal-nav-btn" data-module="documents"><span class="portal-nav-icon">D</span>Document Center</button>
+  <button class="portal-nav-btn" data-module="guidance"><span class="portal-nav-icon">G</span>Guidance Center</button>
   <button class="portal-nav-btn" data-module="supplies"><span class="portal-nav-icon">S</span>Supply Requests</button>
   <button class="portal-nav-btn" data-module="dtr"><span class="portal-nav-icon">T</span>Daily Time Record</button>
   <div class="portal-nav-title">Leave & Relief</div>
@@ -351,7 +359,7 @@ body.portal-logged-in .top{position:sticky;top:0;z-index:45;box-shadow:0 4px 20p
 </div>
 <div class="portal-main-offset">
 <div class="portal-mobile-nav" id="portalMobileNav">
- <button data-module="dashboard">Dashboard</button><button data-module="leave">Leave</button><button data-module="calendar">Leave Calendar</button><button data-module="activities">Activities</button><button data-module="relievers">Relievers</button><button data-module="documents">Documents</button><button data-module="supplies">Supplies</button><button data-module="dtr">DTR</button><button data-module="schedule">Schedule</button><button data-module="exams">Exams</button><button class="portal-monitoring-mobile" data-module="monitoring">Monitoring</button><button data-module="announcements">Announcements</button>
+ <button data-module="dashboard">Dashboard</button><button data-module="leave">Leave</button><button data-module="calendar">Leave Calendar</button><button data-module="activities">Activities</button><button data-module="relievers">Relievers</button><button data-module="documents">Documents</button><button data-module="guidance">Guidance</button><button data-module="supplies">Supplies</button><button data-module="dtr">DTR</button><button data-module="schedule">Schedule</button><button data-module="exams">Exams</button><button class="portal-monitoring-mobile" data-module="monitoring">Monitoring</button><button data-module="announcements">Announcements</button>
 </div>
 <div class="portal-hero" id="portalDashboard">
   <div class="portal-hero-top">
@@ -526,7 +534,18 @@ body.portal-logged-in .top{position:sticky;top:0;z-index:45;box-shadow:0 4px 20p
   <div id="adminCalendarActionMsg" style="margin-top:8px"></div>
 </div></div>
 
-<div class="card" id="supplyRequestsCard">
+<div class="card" id="guidanceCard">
+<h2>BNHS Guidance and Student Welfare Center</h2><p class="muted">Guidance Counselor: Joanna • Confidential school use only.</p>
+<div class="notice err">For immediate safety threats, abuse or emergencies, contact the designated school safeguarding personnel and emergency services directly. Do not wait for an online referral. Record only necessary, objective information.</div>
+<div id="gcMessage" role="status"></div>
+<details open><summary><b>New student referral</b></summary>
+<form id="gcReferralForm" class="gc-grid">
+<label>Student name<input id="gcStudent" required maxlength="150"></label><label>Grade<select id="gcGrade"><option>7</option><option>8</option><option>9</option><option>10</option><option>11</option><option>12</option></select></label><label>Section<input id="gcSection" maxlength="100" required></label>
+<label>Nature of concern<select id="gcCategory"><option>Behavioral concern</option><option>Academic difficulty</option><option>Bullying / incident</option><option>Attendance / absenteeism</option><option>Family concern</option><option>Emotional well-being</option><option>Peer conflict</option><option>Other</option></select></label><label>Priority<select id="gcPriority"><option>Routine</option><option>Priority</option><option>Urgent</option></select></label>
+<label class="gc-wide">Observed concern<textarea id="gcConcern" required maxlength="2000" rows="3"></textarea></label><label class="gc-wide">Initial teacher intervention<textarea id="gcIntervention" maxlength="2000" rows="2"></textarea></label><div><button class="btn primary">Submit Confidential Referral</button></div></form></details>
+<hr><div id="gcSummary" class="gc-grid"></div><div class="gc-toolbar"><h3 id="gcListTitle">My Referrals</h3><select id="gcFilter" aria-label="Filter referrals"><option value="">All statuses</option><option>Pending</option><option>Under Review</option><option>Active</option><option>Follow-up</option><option>Closed</option></select><button id="gcRefresh" class="btn secondary" type="button">Refresh</button></div><div id="gcList"></div>
+<section id="gcPrivate" hidden><hr><h3>Confidential Case Management</h3><p class="muted">Private records visible only to the assigned counselor. Teacher feedback must contain only necessary coordination information.</p><form id="gcActionForm" class="gc-grid"><label class="gc-wide">Referral / case<select id="gcCase" required></select></label><label>Action<select id="gcKind"><option>Counseling</option><option>Parent Conference</option><option>Intervention</option><option>Follow-up</option><option>Incident Review</option><option>Attendance Support</option><option>Case Note</option></select></label><label>Appointment / follow-up date<input type="datetime-local" id="gcWhen"></label><label class="gc-wide">Confidential notes<textarea required maxlength="4000" id="gcNotes" rows="3"></textarea></label><div><button class="btn primary">Save case action</button></div></form><h3>Appointments and follow-up reminders</h3><div id="gcActions"></div><hr><h3>Career Guidance and Wellness Programs</h3><form id="gcProgramForm" class="gc-grid"><label>Program title<input required maxlength="150" id="gcProgramTitle"></label><label>Type<select id="gcProgramKind"><option>Career Guidance</option><option>Mental Health and Wellness</option><option>Anti-bullying</option><option>Other</option></select></label><label>Date<input required type="date" id="gcProgramDate"></label><label class="gc-wide">Details<textarea id="gcProgramDetails" maxlength="1000"></textarea></label><div><button class="btn primary">Add program</button></div></form><div id="gcPrograms"></div><hr><h3>Guidance statistics</h3><label>Month <input type="month" id="gcReportMonth"></label><div id="gcReport"></div><button class="btn secondary" id="gcPrintStats" type="button">Print aggregate report</button></section>
+</div><div class="card" id="supplyRequestsCard">
  <h2>Supply Requests to the Administrative Officer</h2>
  <p class="muted">Request school supplies and track approval and release. Submit one item per request.</p>
  <form id="supplyRequestForm" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:12px;align-items:end">
@@ -1297,6 +1316,7 @@ const PORTAL_MODULES={
  activities:{title:'School Activities Calendar',description:'View the official monthly schedule of school activities separately from leave records.',ids:['activitiesCalendarCard']},
  relievers:{title:'Reliever Management',description:'Assign relieving teachers for affected classes and monitor coverage.',ids:['relieverManagementCard']},
  documents:{title:'Document Center',description:'Download and print school documents generated from your existing portal records.',ids:['documentCenterCard']},
+ guidance:{title:'Guidance and Student Welfare Center',description:'Confidential referrals and student support coordination.',ids:['guidanceCard']},
  supplies:{title:'Supply Requests',description:'Request office and classroom supplies from the Administrative Officer and track their release.',ids:['supplyRequestsCard']},
  dtr:{title:'Daily Time Record',description:'Encode and print your monthly Civil Service Form No. 48 Daily Time Record.',ids:['dtrCard']},
  schedule:{title:'Class Schedules',description:'View your regular class schedule. Authorized staff can also maintain school schedules.',ids:['myScheduleCard','scheduleAdminCard']},
@@ -1310,7 +1330,7 @@ const ALL_PORTAL_MODULE_IDS=[...new Set(Object.values(PORTAL_MODULES).flatMap(x=
 
 function portalModuleAllowed(module){
  if(!profile)return false;
- if(['dashboard','announcements','leave','calendar','activities','relievers','documents','dtr','schedule','exams','supplies'].includes(module))return true;
+ if(['dashboard','announcements','leave','calendar','activities','relievers','documents','dtr','schedule','exams','supplies','guidance'].includes(module))return true;
  if(module==='monitoring')return ['master_teacher','admin','principal','administrative_officer'].includes(profile.role);
  if(module==='faculty')return profile.role==='admin'||profile.role==='administrative_officer';
  if(module==='reports')return ['admin','principal','administrative_officer'].includes(profile.role);
@@ -1320,6 +1340,7 @@ function portalModuleAllowed(module){
 function showPortalModule(module,opts={}){
  if(!PORTAL_MODULES[module]||!portalModuleAllowed(module))module='dashboard';
  activePortalModule=module;
+ if(module==='guidance')loadGuidance();else clearGuidance();
  if(module==='supplies')loadSupplyRequests();
  try{sessionStorage.setItem('bnhs_portal_module',module)}catch(e){}
  const cfg=PORTAL_MODULES[module];
@@ -1392,6 +1413,41 @@ $('supplyRequestForm').onsubmit=async e=>{
  if(error)throw error;e.target.reset();$('supplyDetails').required=false;supplyMessage('Request submitted to the AO.');await loadSupplyRequests();
  }catch(e){supplyMessage(e.message,true)}finally{btn.disabled=false}
 };
+
+
+let gcRows=[],gcActions=[],gcPrograms=[],gcIsCounselor=false,gcSeq=0;
+const gcStatuses=['Pending','Under Review','Active','Follow-up','Closed'];
+function clearGuidance(){gcSeq++;gcRows=[];gcActions=[];gcPrograms=[];gcIsCounselor=false;['gcList','gcActions','gcPrograms','gcSummary','gcReport','gcCase','gcMessage'].forEach(id=>{if($(id))$(id).textContent=''});if($('gcPrivate'))$('gcPrivate').hidden=true;['gcReferralForm','gcActionForm','gcProgramForm'].forEach(id=>$(id)?.reset());}
+function gcMsg(s,bad=false){$('gcMessage').textContent=s;$('gcMessage').className=s?(bad?'notice err':'notice ok'):''}
+function gcDate(v){return v?new Date(v).toLocaleString('en-PH',{timeZone:'Asia/Manila'}):'Not scheduled'}
+async function loadGuidance(){
+ if(!user||!profile||activePortalModule!=='guidance')return;
+ const seq=++gcSeq,uid=user.id;gcIsCounselor=false;$('gcPrivate').hidden=true;$('gcList').textContent='Loading confidential referrals…';
+ try{const [a,b]=await Promise.all([sb.from('bnhs_guidance_staff').select('user_id').eq('user_id',uid),sb.from('bnhs_guidance_referrals').select('*').order('created_at',{ascending:false})]);if(a.error||b.error)throw a.error||b.error;if(seq!==gcSeq||user?.id!==uid)return;gcIsCounselor=!!a.data?.length;gcRows=b.data||[];gcActions=[];gcPrograms=[];
+ if(gcIsCounselor){const [x,y]=await Promise.all([sb.from('bnhs_guidance_actions').select('*').order('created_at',{ascending:false}),sb.from('bnhs_guidance_programs').select('*').order('event_date')]);if(x.error||y.error)throw x.error||y.error;if(seq!==gcSeq||user?.id!==uid)return;gcActions=x.data||[];gcPrograms=y.data||[];}
+ renderGuidance();
+ }catch(e){if(seq===gcSeq){gcMsg(e.message,true);$('gcList').textContent='Unable to load records.'}}
+}
+function gcPrint(title,body){const w=window.open('','_blank');if(!w){gcMsg('Allow pop-ups to print.',true);return}w.document.write('<!doctype html><html><head><title>'+esc(title)+'</title></head><body style="font:14px Arial;padding:30px"><h2>BNHS Guidance and Student Welfare Center</h2><h3>'+esc(title)+'</h3>'+body+'</body></html>');w.document.close();w.focus();w.print()}
+function renderGuidance(){
+ const filter=$('gcFilter').value, manage=gcIsCounselor;$('gcPrivate').hidden=!manage;$('gcListTitle').textContent=manage?'Joanna • Counselor Dashboard':'My Referrals';
+ $('gcSummary').innerHTML=gcStatuses.map(s=>'<div class="gc-record">'+esc(s)+'<br><b>'+gcRows.filter(r=>r.status===s).length+'</b></div>').join('');
+ $('gcList').innerHTML=gcRows.filter(r=>!filter||r.status===filter).map(r=>'<article class="gc-record"><b>'+esc(r.student)+' • Grade '+esc(r.grade)+' – '+esc(r.section)+'</b><br><small>'+esc(r.id.slice(0,8))+' | '+esc(gcDate(r.created_at))+' | '+esc(r.priority)+' | '+esc(r.category)+'</small><p>'+esc(r.concern)+'</p><p>Teacher intervention: '+esc(r.intervention||'None recorded')+'</p><p>Status: <b>'+esc(r.status)+'</b></p><p>Teacher-visible feedback: '+esc(r.feedback||'—')+'</p>'+(manage?'<label>Status<select data-gc-status>'+gcStatuses.map(s=>'<option'+(r.status===s?' selected':'')+'>'+esc(s)+'</option>').join('')+'</select></label><label>Coordination feedback (visible to referring teacher)<textarea data-gc-feedback maxlength="1000">'+esc(r.feedback)+'</textarea></label><button class="btn primary" data-gc-save="'+esc(r.id)+'">Save review</button> ':'')+'<button class="btn secondary" data-gc-print="'+esc(r.id)+'">Print referral</button></article>').join('')||'<p>No referrals found.</p>';
+ $('gcList').querySelectorAll('[data-gc-save]').forEach(b=>b.onclick=()=>gcWrite(()=>sb.from('bnhs_guidance_referrals').update({status:b.closest('article').querySelector('[data-gc-status]').value,feedback:b.closest('article').querySelector('[data-gc-feedback]').value}).eq('id',b.dataset.gcSave).select('id').single(),b,'Review saved.'));
+ $('gcList').querySelectorAll('[data-gc-print]').forEach(b=>b.onclick=()=>{const r=gcRows.find(x=>x.id===b.dataset.gcPrint);if(r)gcPrint('Confidential student referral','<p>'+esc(r.student)+' | Grade '+esc(r.grade)+' – '+esc(r.section)+'</p><p>'+esc(r.category)+' | '+esc(r.priority)+'</p><p>'+esc(r.concern)+'</p><p>Initial intervention: '+esc(r.intervention)+'</p><p>Status: '+esc(r.status)+'</p><p>Feedback: '+esc(r.feedback)+'</p>')});
+ if(!manage)return;
+ const selected=$('gcCase').value;$('gcCase').innerHTML='<option value="">Select case</option>'+gcRows.map(r=>'<option value="'+esc(r.id)+'">'+esc(r.student+' — '+r.id.slice(0,8))+'</option>').join('');if(gcRows.some(r=>r.id===selected))$('gcCase').value=selected;
+ $('gcActions').innerHTML=gcActions.map(a=>{const r=gcRows.find(r=>r.id===a.referral_id);return '<article class="gc-record"><b>'+esc(r?.student||'Case')+' • '+esc(a.kind)+'</b><p>'+esc(gcDate(a.scheduled_at))+' | '+(a.completed?'Completed':a.scheduled_at&&new Date(a.scheduled_at)<new Date()?'Overdue':'Open')+'</p><p>'+esc(a.notes)+'</p><button class="btn secondary" data-gc-action-print="'+esc(a.id)+'">Print private record</button> '+(!a.completed?'<button class="btn primary" data-gc-complete="'+esc(a.id)+'">Mark complete</button>':'')+'</article>'}).join('')||'<p>No case actions.</p>';
+ $('gcActions').querySelectorAll('[data-gc-complete]').forEach(b=>b.onclick=()=>gcWrite(()=>sb.from('bnhs_guidance_actions').update({completed:true}).eq('id',b.dataset.gcComplete).select('id').single(),b,'Action completed.'));
+ $('gcActions').querySelectorAll('[data-gc-action-print]').forEach(b=>b.onclick=()=>{const a=gcActions.find(x=>x.id===b.dataset.gcActionPrint);if(a)gcPrint('Private intervention record','<p>'+esc(gcRows.find(r=>r.id===a.referral_id)?.student||'Case')+'</p><p>'+esc(a.kind)+' | '+esc(gcDate(a.scheduled_at))+'</p><p>'+esc(a.notes)+'</p>')});
+ $('gcPrograms').innerHTML=gcPrograms.map(p=>'<article class="gc-record"><b>'+esc(p.title)+'</b><p>'+esc(p.kind)+' | '+esc(p.event_date)+'</p><p>'+esc(p.details)+'</p></article>').join('')||'<p>No programs scheduled.</p>';gcRenderReport();
+}
+function gcRenderReport(){if(!gcIsCounselor)return;const month=$('gcReportMonth').value, rows=gcRows.filter(r=>!month||r.created_at.slice(0,7)===month);$('gcReport').innerHTML='<p>Referrals: '+rows.length+'</p>'+gcStatuses.map(s=>'<p>'+esc(s)+': '+rows.filter(r=>r.status===s).length+'</p>').join('');}
+async function gcWrite(fn,button,message){if(!user)return;const uid=user.id,seq=gcSeq;button.disabled=true;try{const {error}=await fn();if(error)throw error;if(uid===user?.id&&seq===gcSeq){gcMsg(message);await loadGuidance();return true}}catch(e){if(uid===user?.id&&seq===gcSeq)gcMsg(e.message,true)}finally{button.disabled=false}return false}
+$('gcRefresh').onclick=loadGuidance;$('gcFilter').onchange=renderGuidance;$('gcReportMonth').onchange=gcRenderReport;$('gcPrintStats').onclick=()=>{if(gcIsCounselor)gcPrint('Aggregate guidance statistics', '<p>Month: '+esc($('gcReportMonth').value||'All months')+'</p>'+$('gcReport').innerHTML)};
+$('gcReferralForm').onsubmit=async e=>{e.preventDefault();const v=id=>$(id).value.trim();if(await gcWrite(()=>sb.from('bnhs_guidance_referrals').insert({student:v('gcStudent'),grade:v('gcGrade'),section:v('gcSection'),category:v('gcCategory'),priority:v('gcPriority'),concern:v('gcConcern'),intervention:v('gcIntervention')}),e.submitter,'Confidential referral submitted.'))e.target.reset()};
+$('gcActionForm').onsubmit=async e=>{e.preventDefault();if(!gcIsCounselor)return;const when=$('gcWhen').value;const scheduled_at=when?new Date(when+':00+08:00').toISOString():null;if(await gcWrite(()=>sb.from('bnhs_guidance_actions').insert({referral_id:$('gcCase').value,kind:$('gcKind').value,scheduled_at,notes:$('gcNotes').value.trim()}),e.submitter,'Private case action saved.'))e.target.reset()};
+$('gcProgramForm').onsubmit=async e=>{e.preventDefault();if(!gcIsCounselor)return;if(await gcWrite(()=>sb.from('bnhs_guidance_programs').insert({title:$('gcProgramTitle').value.trim(),kind:$('gcProgramKind').value,event_date:$('gcProgramDate').value,details:$('gcProgramDetails').value.trim()}),e.submitter,'Program added.'))e.target.reset()};
 
 function setupPortalNavigation(){
  document.querySelectorAll('[data-module]').forEach(btn=>{
@@ -3274,6 +3330,7 @@ $('plotBtn').onclick=plot;
 $('logoutBtn').onclick=async()=>{
   const btn=$('logoutBtn');
   if(btn){btn.disabled=true;btn.textContent='Signing Out…'}
+  clearGuidance();
   try{await sb.auth.signOut()}catch(e){console.error(e)}
   try{localStorage.removeItem('bnhs_supabase_session_v1')}catch(e){}
   user=null;profile=null;
