@@ -314,6 +314,8 @@ body.portal-logged-in .top{position:sticky;top:0;z-index:45;box-shadow:0 4px 20p
 #guidanceCard .gc-record{border:1px solid #dbe5ef;border-left:4px solid #168b91;border-radius:10px;padding:12px;margin:8px 0;overflow-wrap:anywhere}
 #guidanceCard .gc-record p{white-space:pre-wrap}
 #guidanceCard [hidden]{display:none!important}
+/* Joanna's My School navigation: desktop and mobile */
+body.guidance-school-menu #portalSidebar [data-module="exams"],body.guidance-school-menu #portalSidebar [data-module="schedule"],body.guidance-school-menu #portalSidebar [data-module="documents"],body.guidance-school-menu #portalMobileNav [data-module="exams"],body.guidance-school-menu #portalMobileNav [data-module="schedule"],body.guidance-school-menu #portalMobileNav [data-module="documents"],body.guidance-school-menu .portal-quick [data-module="documents"]{display:none!important}
 </style>
 </head>
 <body>
@@ -1328,8 +1330,11 @@ const PORTAL_MODULES={
 };
 const ALL_PORTAL_MODULE_IDS=[...new Set(Object.values(PORTAL_MODULES).flatMap(x=>x.ids))];
 
+function isJoannaGuidanceMenu(){return String(profile?.teacher_name||'').trim().toUpperCase()==='JOANNA'&&profile?.role==='teacher';}
+const guidanceHiddenSchoolModules=['exams','schedule','documents'];
 function portalModuleAllowed(module){
  if(!profile)return false;
+ if(isJoannaGuidanceMenu()&&guidanceHiddenSchoolModules.includes(module))return false;
  if(['dashboard','announcements','leave','calendar','activities','relievers','documents','dtr','schedule','exams','supplies','guidance'].includes(module))return true;
  if(module==='monitoring')return ['master_teacher','admin','principal','administrative_officer'].includes(profile.role);
  if(module==='faculty')return profile.role==='admin'||profile.role==='administrative_officer';
@@ -2039,15 +2044,17 @@ function renderDashboardQuickActions(){
      ['announcements','Post / View Memos','Manage official announcements']
    ].filter(x=>portalModuleAllowed(x[0]));
  }
- box.innerHTML=actions.map(a=>'<button type="button" data-module="'+a[0]+'"><div>'+esc(a[1])+'</div><div style="font-size:11px;color:#64748b;font-weight:600;margin-top:3px">'+esc(a[2])+'</div></button>').join('');
+ if(isJoannaGuidanceMenu())actions=[['guidance','Guidance Center','Manage student referrals and coaching'],['activities','Activities Calendar','See school activities'],['supplies','Supply Requests','Request school supplies'],['dtr','Daily Time Record','Encode and print your DTR']];
+ box.innerHTML=actions.filter(a=>portalModuleAllowed(a[0])).map(a=>'<button type="button" data-module="'+a[0]+'"><div>'+esc(a[1])+'</div><div style="font-size:11px;color:#64748b;font-weight:600;margin-top:3px">'+esc(a[2])+'</div></button>').join('');
  box.querySelectorAll('[data-module]').forEach(btn=>btn.onclick=()=>showPortalModule(btn.getAttribute('data-module')));
 }
 function renderPortalDashboard(){
  if(!profile||!user)return;
  document.body.classList.add('portal-logged-in');
+ document.body.classList.toggle('guidance-school-menu',isJoannaGuidanceMenu());
  setupPortalNavigation();
  const name=profile.teacher_name||'User';
- const roleLabel=profile.role==='principal'?'SCHOOL PRINCIPAL':profile.role==='administrative_officer'?'ADMINISTRATIVE OFFICER':profile.role==='admin'?'SYSTEM ADMINISTRATOR':profile.role==='master_teacher'?'MONITORING MASTER TEACHER':'TEACHER';
+ const roleLabel=isJoannaGuidanceMenu()?'GUIDANCE COUNSELOR':profile.role==='principal'?'SCHOOL PRINCIPAL':profile.role==='administrative_officer'?'ADMINISTRATIVE OFFICER':profile.role==='admin'?'SYSTEM ADMINISTRATOR':profile.role==='master_teacher'?'MONITORING MASTER TEACHER':'TEACHER';
  const hour=new Date().getHours(),greet=hour<12?'Good morning':hour<18?'Good afternoon':'Good evening';
  if($('portalGreeting'))$('portalGreeting').textContent=greet+', '+name.split(' ')[0]+'.';
  if($('portalRoleLine'))$('portalRoleLine').textContent=roleLabel+' • School Year 2026–2027';
@@ -3336,6 +3343,7 @@ $('logoutBtn').onclick=async()=>{
   try{await sb.auth.signOut()}catch(e){console.error(e)}
   try{localStorage.removeItem('bnhs_supabase_session_v1')}catch(e){}
   user=null;profile=null;
+  document.body.classList.remove('guidance-school-menu');
   $('app').style.display='none';
   $('loginCard').style.display='block';
   if($('password'))$('password').value='';
